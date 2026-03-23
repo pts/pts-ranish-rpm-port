@@ -1,9 +1,9 @@
 # Tools:
 #
-#  MAKE Version 4.0  Copyright (c) 1987, 1996 Borland International
-#  Borland C++ 5.0 for Win32  Copyright (c) 1993, 1996 Borland International
+#  MAKE Version 5.0  Copyright (c) 1987, 1997 Borland International
+#  Borland C++ 5.2 for Win32 Copyright (c) 1993, 1997 Borland International
 #  Turbo Assembler  Version 3.1  Copyright (c) 1988, 1992 Borland International
-#  Turbo Link  Version 7.1.30.1  Copyright (c) 1987, 1996 Borland International
+#  Turbo Link  Version 7.1.32.2. Copyright (c) 1987, 1996 Borland International
 #
 # In order to make this project you must disable default compilation rules in
 # file "bc5\bin\builtins.mak" (because we compile C -> ASM -> OBJ, not C->OBJ)
