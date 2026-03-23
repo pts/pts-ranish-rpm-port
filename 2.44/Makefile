@@ -41,7 +41,7 @@ BOOT_OBJ = boot.obj boot2.obj part_aux.obj part_bmg.obj part_tab.obj \
 PART_OBJ = ipl.obj boot_f1x.obj bmboot.obj \
        part.obj part_aux.obj part_bmg.obj part_cmd.obj part_dsk.obj \
 		part_fat.obj part_gui.obj part_msg.obj part_tab.obj \
-		part_vtc.obj part_wiz.obj part_zip.obj
+		part_vtc.obj part_wiz.obj
 
 PCMD_OBJ = part_cmd.obj ipl.obj boot_f1x.obj \
            part_aux.obj part_dsk.obj part_fat.obj part_tab.obj
