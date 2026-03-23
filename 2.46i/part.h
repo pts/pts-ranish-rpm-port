@@ -4,8 +4,12 @@
 #include "ext32.h"
 #include "part_vtc.h"
 #include "part_msg.h"
-#include <stddef.h>
 #include "COMMON.H"
+
+#ifndef _SIZE_T
+#define _SIZE_T
+typedef unsigned size_t;
+#endif
 
 #define MT4P /* 
               * To include all the code for supporting More Than 4 Primary 

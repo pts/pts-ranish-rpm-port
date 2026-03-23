@@ -1,6 +1,5 @@
 #define PART_GUI_C
 #include "part.h"
-#include <stddef.h>
 
 #define BORDER_COLOR  (Yellow +BakBlue)
 #define TITLE_COLOR   (BrWhite+BakBlue)

@@ -1,7 +1,7 @@
 #ifndef _MBR_H_
 #define _MBR_H_
 
-#include <stddef.h>
+#include "part.h"
 
 namespace MBR
 {

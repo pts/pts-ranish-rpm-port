@@ -1,7 +1,7 @@
 #ifndef _CMOS_H_
 #define _CMOS_H_
 
-#include <stddef.h>
+#include "part.h"
 #include "COMMON.H"
 
 namespace CMOS
