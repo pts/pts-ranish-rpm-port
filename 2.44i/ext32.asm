@@ -91,7 +91,8 @@ _DATA16		segment
 
 HEX_DIGIT_TAB	DB "0123456789ABCDEF"
 
-align 	16			;              DPL
+; TASM 3.0 (but not TASM 3.1--) would incorrectly display this warning for `align 16' here: Segment alignment not strict enough
+align 	8			;              DPL
 			;code:	;limit   base  P11CRA   GD00limit  base
 			;data:	; 0-15   0-23  P10EWA   GD0016-19  24-31
 gdt		seg_descriptor  <>					; sel
@@ -103,7 +104,8 @@ video_dsc	seg_descriptor  <00fffh, 0, 0, 10010010b, 00000000b, 0> ;  28
 code32_dsc	seg_descriptor  <00000h, 0, 0, 10011010b, 01000000b, 0> ;c:30
 data32_dsc	seg_descriptor  <00000h, 0, 0, 10010010b, 11000000b, 0>	;d:38
 
-align	16
+; TASM 3.0 (but not TASM 3.1--)  would incorrectly display this warning for `align 16' here: Segment alignment not strict enough
+align	8
 ;				;  offset,   selector, 0, DPL,     offset
 ;				;    0-15                 P0D110  16-31
 ;idt		int_descriptor	<i_offset, code16_sel, 0, 10001110b, 0>

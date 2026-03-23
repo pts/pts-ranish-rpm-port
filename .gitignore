@@ -9,5 +9,11 @@
 *.[Mm][Aa][Pp]
 *.[Ee][Xx][Ee]
 *.[Ll][Oo][Gg]
+*.[Ll][Nn][Kk]
 part_msg.[ch]
 /codeberg.diff
+bcc*.exe
+tasm*.exe
+tlink*.exe
+dpmi16bi.ovl
+helper
