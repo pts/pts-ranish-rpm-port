@@ -46,7 +46,7 @@ else kvikdosemu="$emu2"
 fi
 
 for f in bmboot.asm boot_f1x.asm ext32.asm ext32cpp.asm ext32lib.asm ext32mem.asm ipl.asm; do
-  "$kvikdosemu" "$tasm30exe" /t /q /ml /m3 /l "$f"
+  "$kvikdosemu" "$tasm30exe" /t /q /ml /m3 "$f"
 done
 
 for f in part_msh.c part.cpp part_aux.cpp part_bmg.cpp part_cmd.cpp part_dsk.cpp part_fat.cpp part_gui.cpp part_tab.cpp part_vtc.cpp part_wiz.cpp gui.cpp cmos.cpp common.cpp; do
@@ -64,7 +64,7 @@ for f in part_msh.c part.cpp part_aux.cpp part_bmg.cpp part_cmd.cpp part_dsk.cpp
   fi
   "$perl" -pi -e 's@^[ \t]*model[ \t]+flat\r?\n@model small\r\n@' "${f%.*}.asx"
   # TASM flag /mv255 can't make public symbols longer than 63 bytes, e.g. it truncates @CMOS@RTCTime@$bctr$q19CMOS@RTCTime@Format22CMOS@RTCTime@HourRangeccccccccc to @CMOS@RTCTime@$bctr$q19CMOS@RTCTime@Format22CMOS@RTCTime@HourRa . WASM doesn't truncate.
-  "$kvikdosemu" "$tasm30exe" /t /q /ml /m3 /l "${f%.*}.asx"  # No size change, but some code or data parts have been reordered. 
+  "$kvikdosemu" "$tasm30exe" /t /q /ml /m3 "${f%.*}.asx"  # No size change, but some code or data parts have been reordered. 
 done
 
 echo "${EXT_OBJ} ${PART_OBJ} ${ADDON_OBJ}" >part.lnk
