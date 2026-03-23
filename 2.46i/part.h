@@ -3,7 +3,7 @@
 
 #include "ext32.h"
 #include "part_vtc.h"
-#include "part_msg.h"
+#include "part_msh.h"
 #include "COMMON.H"
 
 #ifndef _SIZE_T

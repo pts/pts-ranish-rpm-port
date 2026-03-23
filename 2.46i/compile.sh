@@ -4,7 +4,6 @@ test "$ZSH_VERSION" && set -y 2>/dev/null  # SH_WORD_SPLIT for zsh(1). It's an i
 set -ex
 test "$0" = "${0%/*}" || cd "${0%/*}"
 
-helper=./helper
 #bcc32exe=tools/bcc3250.exe  # Borland C++ 5.0 for Win32 Copyright (c) 1993, 1996 Borland International -- not available for download
 bcc32exe=tools/bcc3252.exe  # Borland C++ 5.2 for Win32 Copyright (c) 1993, 1997 Borland International
 tasm30exe=tools/tasm30.exe  # Turbo Assembler  Version 3.0  Copyright (c) 1988, 1991 Borland International
@@ -38,7 +37,7 @@ if ! test -f "$tlink4exe"; then  # Turbo Link 4.01.
 fi
 
 EXT_OBJ='ext32.obj ext32cpp.obj ext32lib.obj ext32mem.obj'
-PART_OBJ='ipl.obj boot_f1x.obj bmboot.obj part.obj part_aux.obj part_bmg.obj part_cmd.obj part_dsk.obj part_fat.obj part_gui.obj part_msg.obj part_tab.obj part_vtc.obj part_wiz.obj'  # part_zip.obj
+PART_OBJ='ipl.obj boot_f1x.obj bmboot.obj part.obj part_aux.obj part_bmg.obj part_cmd.obj part_dsk.obj part_fat.obj part_gui.obj part_msh.obj part_tab.obj part_vtc.obj part_wiz.obj'  # part_zip.obj
 ADDON_OBJ='gui.obj cmos.obj common.obj'
 
 # Not reliable, still can't run taasm31.exe on Ubuntu 14.04: if "$kvikdos" --kvm-check >/dev/null 2>&1; then kvikdosemu="$kvikdos"
@@ -46,14 +45,11 @@ if "$kvikdos" "$tasm30exe" >/dev/null 2>&1; then kvikdosemu="$kvikdos"  # kvikdo
 else kvikdosemu="$emu2"
 fi
 
-gcc -s -O2 -Wno-unused-result -o helper helper.c
-"$helper" -exp_msg en part_msg.c part_msg.h  # We use part_msh.c and part_msh.h instead.
-
 for f in bmboot.asm boot_f1x.asm ext32.asm ext32cpp.asm ext32lib.asm ext32mem.asm ipl.asm; do
   "$kvikdosemu" "$tasm30exe" /t /q /ml /m3 /l "$f"
 done
 
-for f in part_msg.c part.cpp part_aux.cpp part_bmg.cpp part_cmd.cpp part_dsk.cpp part_fat.cpp part_gui.cpp part_tab.cpp part_vtc.cpp part_wiz.cpp gui.cpp cmos.cpp common.cpp; do
+for f in part_msh.c part.cpp part_aux.cpp part_bmg.cpp part_cmd.cpp part_dsk.cpp part_fat.cpp part_gui.cpp part_tab.cpp part_vtc.cpp part_wiz.cpp gui.cpp cmos.cpp common.cpp; do
   if test "$wine"; then
     # -q: quiet: display fewer messages on stderr (not supported by BCC 5.2)
     # -d: merge duplicate strings
@@ -66,7 +62,7 @@ for f in part_msg.c part.cpp part_aux.cpp part_bmg.cpp part_cmd.cpp part_dsk.cpp
   else
     test -f "${f%.*}.asx"  # Must be precompiled elsewhere.
   fi
-  "$perl" -pi -e 's@^[ \t]*model[ \t]+flat\r?\n@model small\r\n@' "${f%.*}.asx"  # "$helper" -fix_asm "${f%.*}.asx"
+  "$perl" -pi -e 's@^[ \t]*model[ \t]+flat\r?\n@model small\r\n@' "${f%.*}.asx"
   # TASM flag /mv255 can't make public symbols longer than 63 bytes, e.g. it truncates @CMOS@RTCTime@$bctr$q19CMOS@RTCTime@Format22CMOS@RTCTime@HourRangeccccccccc to @CMOS@RTCTime@$bctr$q19CMOS@RTCTime@Format22CMOS@RTCTime@HourRa . WASM doesn't truncate.
   "$kvikdosemu" "$tasm30exe" /t /q /ml /m3 /l "${f%.*}.asx"  # No size change, but some code or data parts have been reordered. 
 done
@@ -74,8 +70,24 @@ done
 echo "${EXT_OBJ} ${PART_OBJ} ${ADDON_OBJ}" >part.lnk
 
 "$kvikdosemu" "$tlink4exe" /m /s /C /l /3 /c /n @part.lnk part.exe  # TLINK 4.0. No -M flag. Only /m (not -m etc.) works with emu2. kvikdos supports both / and -.
-"$helper" -fix_exe part.exe
-"$perl" -pi -0777 -e 'vec($_, 0x1f, 8) = 0x71' part.exe  # Fix TLINK version indicator byte for bytewise identical comparison below.
+"$perl" -w -0777 -pi -e 'use integer; use strict;  # Set $hdrsize2 to 0x20, for compatibility with WLINK output.
+   {
+      my($lastsize, $nblocks, $nreloc, $hdrsize, $ip, $cs) = unpack("x2v4x10v2", $_);
+      die("fatal: DOS .exe header too short\n") if $hdrsize < 2;
+      my $imgsize = (($lastsize & 0x1ff) or 0x200) + (($nblocks - 1) << 9);
+      die("fatal: bad DOS .exe image size\n") if $imgsize != length($_);
+      my $ss = (($imgsize + 0xf) >> 4) - $hdrsize;
+      my $sp = 0x400;
+      my $checksum = 0;
+      my $minalloc = ($sp + 0xf) >> 4;  # This overallocates by a bit, but it is safe.
+      my $maxalloc = 0xffff;
+      my $relocpos = 0x3e;  # TLINK and 4.01 7.1.30.1 emit 0x3e. It is unused, because n_reloc_entries == 0.
+      my $noverlay = 0;
+      my $filler28 = 1;  # TLINK 4.0--7.1.30.1 emits the same.
+      my $filler30 = 0x71fb;  # TLINK 4.01 emits 0x30fb. TLINK 7.1.30.1 emits 0x71fb.
+      my $filler32 = 0x726a;  # TLINK 4.0--7.1.30.1 emits the same.
+      substr($_, 2, 0x20) = pack("v16", $lastsize, $nblocks, $nreloc, $hdrsize, $minalloc, $maxalloc, $ss, $sp, $checksum, $ip, $cs, $relocpos, $noverlay, $filler28, $filler30, $filler32);
+    }' part.exe
 # This achieves the full reproduction of part.exe in Radish Partition Manager 2.44.
 cmp part.exe.orig part.exe
 

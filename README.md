@@ -267,7 +267,7 @@ tools:
 
 [pts-ranish-rpm-port](https://github.com/pts/pts-ranish-rpm-port)
 contains a copy of the version 2.46 source in directory
-!! [2.46i/]. It is built on Linux i386 or Linux amd64, reproducing the
+[2.46i/]. It is built on Linux i386 or Linux amd64, reproducing the
 [original part.exe](2.46/part.exe.orig), using the following tools:
 
 * C compiler bcc32.exe: Borland C++ 5.02 (in its logo, it reports Borland
