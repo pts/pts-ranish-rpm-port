@@ -30,6 +30,8 @@ _TEXT	 ends
 _TEXTEND segment para   use32 'CODE'
 code32_size label byte
 _TEXTEND ends
+_STACK segment stack use16 'STACK'  ; Pacify TLINK 4.0--4.01 warning: Warning: No stack
+_STACK ends
 _DATA	 segment public use32 'DATA'
 _DATA	 ends
 GRAFIX_DATA	 segment public use32 'DATA'
