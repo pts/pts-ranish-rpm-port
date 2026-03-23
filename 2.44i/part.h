@@ -3,7 +3,7 @@
 
 #include "ext32.h"
 #include "part_vtc.h"
-#include "part_msg.h"
+#include "part_msh.h"
 
 #define MT4P /* 
               * To include all the code for supporting More Than 4 Primary 

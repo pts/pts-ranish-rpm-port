@@ -201,7 +201,7 @@ contains a copy of the version 2.44 source in directory
 * C compiler bcc32.exe: Borland C++ 5.02 (in itas logo, it reports Borland
   C++ 5.2 for Win32)
 * assembler tasm.exe: Turbo Assembler 3.0
-* linker tlink.exe: Turbo Link 4.0
+* linker tlink.exe: Turbo Link 4.01
 * Perl to patch assembly source files and the final part.exe
 * emulator Wine on Linux to run bcc32.exe
 * emulator [kvikdos](https://github.com/pts/kvikdos) (or
