@@ -283,7 +283,7 @@ contains a copy of the version 2.46 source in directory
 
 [pts-ranish-rpm-port](https://github.com/pts/pts-ranish-rpm-port)
 contains a copy of the version 2.46 source in directory
-!! [2.46p/]. It is built on Linux i386 or Linux amd64, producing a working
+[2.46p/]. It is built on Linux i386 or Linux amd64, producing a working
 but different part.exe (because the C compiler is different)
 using the following tools:
 
