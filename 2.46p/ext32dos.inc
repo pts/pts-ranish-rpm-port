@@ -26,7 +26,7 @@ open		proc	near
 		mov	esi, @@path	; copy path to buffer
 		xor	edi, edi
 		push	es
-		mov	es, buffer_sel
+		mov_es_gs_offset16 buffer_sel
 		cld
 @@next_char4:
 		lodsb
@@ -201,7 +201,7 @@ read		proc	near
 		xor	esi, esi	; beginning of the buffer
 		mov	edi, @@buf
 		push	ds
-		mov	ds, buffer_sel
+		mov_ds_gs_offset16 buffer_sel
 		push	ecx
 		shr	ecx, 2
 		cld
@@ -260,7 +260,7 @@ write		proc	near
 		mov	esi, @@buf
 		xor	edi, edi	; beginning of the buffer
 		push	es
-		mov	es, buffer_sel
+		mov_es_gs_offset16 buffer_sel
 		push	ecx
 		shr	ecx, 2
 		cld

@@ -753,9 +753,8 @@ enter_32_bit	proc	far
 		;  Copy initialized DATA to memory above 1M and clear BSS
 		;  
 		push	ds
-
-		mov	ds, zero_sel
-		mov	esi, data32_addr
+		mov_ds_gs_offset16 zero_sel
+		mov_esi_gs_offset16 data32_addr
 		xor	edi, edi
 		mov	ecx, offset bss_start
 		shr	ecx, 2
@@ -773,7 +772,7 @@ enter_32_bit	proc	far
 		;
 		; Initialize memory management
 		;
-		mov	ebx, mem_size
+		gs_sgroup mov, ebx, mem_size
 		mov	eax, offset pm_stack_top
 		sub	ebx, eax
 		push	ebx		; heap_size
@@ -786,7 +785,7 @@ enter_32_bit	proc	far
 		;
 		xor	ebx, ebx	; number of arguments (argc)
 		push	ebx		; last argv pointer is zero
-		cmp	detected_os, 0	; Are we running under some OS?
+		gs_sgroup cmp, detected_os, 0  ; Are we running under some OS?
 		je	@@cmd_done	; No OS - no arguments
 @@parse_cmd_line:
 		mov	ecx, offset cmd_line
@@ -847,7 +846,7 @@ exit		proc	near
 		@@status equ dword ptr [ebp+8]
 
 		mov	eax, @@status
-		jmp	pm_exit_32	; Exiting from 32-bit to 16-bit code
+		gs_sgroup1 jmp, pm_exit_32  ; Exiting from 32-bit to 16-bit code
 
 exit		endp
 
@@ -855,7 +854,7 @@ exit		endp
 
 get_detected_os	proc	near
 
-		movzx	eax, detected_os
+		gs_sgroup movzx, eax, detected_os
 		ret
 
 get_detected_os	endp
@@ -864,7 +863,7 @@ get_detected_os	endp
 
 get_startup_hd	proc	near
 
-		movzx	eax, startup_hd
+		gs_sgroup movzx, eax, startup_hd
 		ret
 
 get_startup_hd	endp
@@ -879,9 +878,9 @@ set_on_exit_jump	proc	near
 		@@jump_dl equ dword ptr [ebp+0Ch]
 
 		mov	eax, @@jump_addr
-		mov	exit_jump_addr, eax
+		gs_sgroup mov, exit_jump_addr, eax
 		mov	eax, @@jump_dl
-		mov	exit_jump_dl, al
+		gs_sgroup mov, exit_jump_dl, al
 
 		leave
 		ret
@@ -900,7 +899,7 @@ copy_to_zero_sel	proc	near
 		push	esi
 		push	edi
 		push	es
-		mov	es, zero_sel
+		mov_es_gs_offset16 zero_sel
 
 		mov	esi, @@buf
 		mov	edi, @@addr		

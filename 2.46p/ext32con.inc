@@ -72,7 +72,7 @@ get_key		proc	near
 		push	esi
 		push	edi
 
-		cmp	detected_os, 0	; Is it a bare system?
+		gs_sgroup cmp, detected_os, 0  ; Is it a bare system?
 		jne	@@get_key_int21	; No, there is DOS or Windows.
 @@get_key:
 		mov	ah, 00h			; keyboard read
@@ -217,7 +217,7 @@ write_string	proc	near
 		shl	edi, 1		; two bytes per char
 
 		push	es
-		mov	es, video_sel
+		mov_es_gs_offset16 video_sel
 		cld
 		jmp	@@read2
 @@write2:
@@ -263,7 +263,7 @@ WriteString	proc	near
 		shl	edi, 1		; two bytes per char
 
 		push	es
-		mov	es, video_sel
+		mov_es_gs_offset16 video_sel
 		cld
 		jmp	@@read3
 @@write3:
@@ -303,7 +303,7 @@ write_block	proc	near
 		push	edi
 
 		cld
-		mov	es, video_sel
+		mov_es_gs_offset16 video_sel
 		mov	ah, byte ptr @@attr
 		mov	esi, @@s
 @@next_row:
@@ -364,7 +364,7 @@ save_window	proc	near
 		shl	esi, 1		; two bytes per char
 		push	ds
 		pop	es
-		mov	ds, video_sel
+		mov_ds_gs_offset16 video_sel
 		
 		mov	ecx, @@h
 @@next_row2:
@@ -410,7 +410,7 @@ load_window	proc	near
 		add	edi, @@x
 		dec	edi
 		shl	edi, 1		; two bytes per char
-		mov	es, video_sel
+		mov_es_gs_offset16 video_sel
 		
 		mov	ecx, @@h
 @@next_row3:
@@ -455,7 +455,7 @@ clear_window	proc	near
 		add	edi, @@x
 		dec	edi
 		shl	edi, 1		; two bytes per char
-		mov	es, video_sel
+		mov_es_gs_offset16 video_sel
 		
 		mov	al, ' '
 		mov	ah, byte ptr @@attr
@@ -505,7 +505,7 @@ border_window	proc	near	; Min window w=3, h=1
 		add	edi, @@x
 		dec	edi
 		shl	edi, 1		; two bytes per char
-		mov	es, video_sel
+		mov_es_gs_offset16 video_sel
 		
 		mov	ah, byte ptr @@attr
 @@upper_row:

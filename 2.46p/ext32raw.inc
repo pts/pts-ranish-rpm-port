@@ -411,8 +411,11 @@ int_00:		rept	8	; Interrupt handlers  0 - 7 (Exceptions)
 		pop	ebx
 		pop	eax
 		jc	@@err_code_present
-		push	dword ptr [esp]		; If not we duplicate exc_num
-		mov	dword ptr [esp+2], 0	; And put 0 instead of err_code
+		db 66h  ; Operand-size prefix to make WASM output compatible with TASM. Modifies word below to dword. !! Remove.
+		  push	word ptr [esp]		; If not we duplicate exc_num
+		db 66h  ; Operand-size prefix to make WASM output compatible with TASM. Modifies word below to dword. !! Remove.
+		  mov	word ptr [esp+2], 0	; And put 0 instead of err_code
+		  dw 0  ; High word of the dword above.
 @@err_code_present:
 		push	ss
 		push	es
@@ -432,7 +435,8 @@ int_00:		rept	8	; Interrupt handlers  0 - 7 (Exceptions)
 		mov	ebp, esp
 		mov	eax, esp
 		add	eax, 62
-		mov	sv_esp, eax
+		db 66h  ; Operand-size prefix to make WASM output compatible with TASM. Modifies ax below to eax. !! Remove.
+		  mov	sv_esp, ax
 
 		mov	ds, cs:data16_sel
 		mov	es, video_sel
@@ -490,17 +494,20 @@ int_00:		rept	8	; Interrupt handlers  0 - 7 (Exceptions)
 		mov	di, X+1*160+86		; Printing EIP
 		mov	si, offset exc_eip
 		call	wr_string_eq
-		mov	edx, sv_eip
+		db 66h  ; Operand-size prefix to make WASM output compatible with TASM. Modifies dx below to edx. !! Remove.
+		  mov	dx, sv_eip
 		call	wr_reg32
 
 		mov	di, X+9*160+80		; Printing EFLAGS
 		call	wr_string_eq
-		mov	edx, sv_flg
+		db 66h  ; Operand-size prefix to make WASM output compatible with TASM. Modifies dx below to edx. !! Remove.
+		  mov	dx, sv_flg
 		call	wr_reg32
 
 		mov	di, X+10*160+78		; Printing Error Code
 		call	wr_string
-		mov	edx, sv_err
+		db 66h  ; Operand-size prefix to make WASM output compatible with TASM. Modifies dx below to edx. !! Remove.
+		  mov	dx, sv_err
 		call	wr_reg32
 
 		mov	di, X+3*160+2		; Printing 32-bit registers
@@ -508,7 +515,9 @@ int_00:		rept	8	; Interrupt handlers  0 - 7 (Exceptions)
 		mov	ebx, ebp
 @@next_reg32:
 		call	wr_string_eq
-		mov	edx, ss:[ebx]
+		db 66h  ; Operand-size prefix to make WASM output compatible with TASM. Modifies dx below to edx. !! Remove.
+		db 36h  ; SS segment override prefix to make WASM output compatible with TASM. !! Remove.
+		  mov	dx, [ebx]
 		call	wr_reg32
 		add	ebx, 4
 		add	di, 130
@@ -518,7 +527,8 @@ int_00:		rept	8	; Interrupt handlers  0 - 7 (Exceptions)
 		mov	cx, 6
 @@next_seg_reg:
 		call	wr_string_eq
-		mov	dx, ss:[ebx]
+		db 36h  ; SS segment override prefix to make WASM output compatible with TASM. !! Remove.
+		  mov	dx, [ebx]
 		push	dx
 		call	wr_reg16
 		pop	dx
@@ -530,7 +540,8 @@ int_00:		rept	8	; Interrupt handlers  0 - 7 (Exceptions)
 		loop	@@next_seg_reg
 
 		mov	di, X+3*160+34		; Printing stack
-		mov	ebx, sv_esp
+		db 66h  ; Operand-size prefix to make WASM output compatible with TASM. Modifies bx below to ebx. !! Remove.
+		  mov	bx, sv_esp
 		and	ebx, 0FFFFFFFCh		; align 4
 		add	ebx, 7*4
 		mov	cx, 8
@@ -547,7 +558,9 @@ int_00:		rept	8	; Interrupt handlers  0 - 7 (Exceptions)
 		sub	edx, 3
 		cmp	ebx, edx	; does it fit in the stack
 		ja	@@print_dots
-		mov	edx, ss:[ebx]
+		db 66h  ; Operand-size prefix to make WASM output compatible with TASM. Modifies dx below to edx. !! Remove.
+		db 36h  ; SS segment override prefix to make WASM output compatible with TASM. !! Remove.
+		  mov	dx, [ebx]
 		call	wr_reg32
 		jmp	@@advance
 @@print_dots:

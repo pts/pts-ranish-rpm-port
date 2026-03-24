@@ -207,7 +207,8 @@ disk_operation	proc	near
 		mov	fs:[esi].lba_buf_size, 16
 		mov	fs:[esi].lba_reserved,  0
 		mov	fs:[esi].lba_num_sect, cx
-		mov	ax, buffer_seg
+		db 66h  ; Operand-size prefix to make WASM output compatible with TASM. Modifies eax below to ax. !! Remove.
+		  gs_sgroup mov, eax, <dword ptr buffer_seg>  ; mov ax, buffer_seg
 		mov	word ptr fs:[esi].lba_buf_addr, 0
 		mov	word ptr fs:[esi].lba_buf_addr+2, ax
 		mov	dword ptr fs:[esi].lba_rel_sect, edi
@@ -281,7 +282,7 @@ hard_disk_read	proc	near
 		xor	esi, esi	; beginning of the I/O buffer
 		mov	edi, @@buf	; destination in _DATA segment
 		push	ds
-		mov	ds, buffer_sel
+		mov_ds_gs_offset16 buffer_sel
 		cld
 		rep movsd
 		pop	ds
@@ -332,7 +333,7 @@ hard_disk_write	proc	near
 		mov	esi, @@buf	; starting location in _DATA segment
 		xor	edi, edi	; beginning of the I/O buffer
 		push	es
-		mov	es, buffer_sel
+		mov_es_gs_offset16 buffer_sel
 		cld
 		rep movsd
 		pop	es
@@ -389,7 +390,7 @@ hard_disk_clear	proc	near
 		xor	edi, edi	; beginning of the I/O buffer
 		xor	eax, eax
 		push	es
-		mov	es, buffer_sel
+		mov_es_gs_offset16 buffer_sel
 		cld
 		rep stosd
 		pop	es
@@ -587,7 +588,7 @@ floppy_disk_read	proc	near
 		jc	@@error13
 
 		push	ds		; copy read data to _DATA segment
-		mov	ds, buffer_sel
+		mov_ds_gs_offset16 buffer_sel
 		mov	ecx, 128	; 128 dwords per sector
 		xor	esi, esi	; beginning of the I/O buffer
 		mov	edi, @@buf	; destination in _DATA segment
@@ -635,7 +636,7 @@ floppy_disk_write	proc	near
 @@write_more2:				; Writing one sector at a time
 		push	ecx
 		push	es		; copy data from _DATA to I/O buffer
-		mov	es, buffer_sel
+		mov_es_gs_offset16 buffer_sel
 		mov	ecx, 128	; 128 dwords per sector
 		mov	esi, @@buf	; starting location in _DATA segment
 		xor	edi, edi	; beginning of the I/O buffer
