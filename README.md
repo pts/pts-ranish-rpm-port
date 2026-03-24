@@ -219,6 +219,8 @@ using the following tools:
 * assembler wasm: OpenWatcom v2 2023-03-04 assembler
 * linker wlink: OpenWatcom v2 2023-03-04 linker
 * Perl to patch assembly source files and the final part.exe
+* BusyBox shell and core utilities (such as cmp) for a deterministic and
+  hermetic build
 * All tools above are included as system-independent (statically linked)
   executable programs or a download script is provided.
 
@@ -291,6 +293,8 @@ using the following tools:
 * assembler wasm: OpenWatcom v2 2023-03-04 assembler
 * linker wlink: OpenWatcom v2 2023-03-04 linker
 * Perl to patch assembly source files and the final part.exe
+* BusyBox shell and core utilities (such as cmp) for a deterministic and
+  hermetic build
 * All tools above are included as system-independent (statically linked)
   executable programs or a download script is provided.
 
