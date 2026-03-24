@@ -41,18 +41,18 @@ binfmt_misc to make it run qemu-i386, and run the command above. (This is
 untested.)
 
 Alternatively, if you have macOS with Docker installed, run this command in
-the pts-ranish-rpm-port repository directory: `docker build -t
-pts-ranish-rpm-port-busybox .` Then run this command to rebuild (as many
-times as needed): `docker run -v //"$PWD":/workdir --rm --net=none
---pid=host --uts=host -i pts-ranish-rpm-port-busybox 2.46p/compile.sh`. The
-commands above also work on Linux, but on Linux there is a simpler way to
-build pts-ranish-rpm-port, without Docker (see above).
+the pts-ranish-rpm-port repository directory: `docker load -i dockerimg.tar`
+(If that doesn't work, run `docker build -t
+pts-ranish-rpm-port-busybox .` instead.) Then run this command to rebuild (as many
+times as needed):
+`docker run -v //"$PWD":/workdir --rm --net=none --pid=host --uts=host -i pts-ranish-rpm-port-busybox 2.46p/compile.sh`.
+The commands above also work on Linux, but on Linux there is a simpler way
+to build pts-ranish-rpm-port, without Docker (see above).
 
 Alternatively, if you have Windows with Docker installed, run this command
-in the pts-ranish-rpm-port repository directory: `docker build -t
-pts-ranish-rpm-port-busybox .` Then run this command to rebuild (as many
-times as needed): `docker run -v "%CD%":/workdir --rm --net=none
--i pts-ranish-rpm-port-busybox 2.46p/compile.sh`.
+in the pts-ranish-rpm-port repository directory: `docker load -i dockerimg.tar`.
+Then run this command to rebuild (as many times as needed):
+`docker run -v "%CD%":/workdir --rm --net=none -i pts-ranish-rpm-port-busybox 2.46p/compile.sh`.
 
 ## How to install and use
 
