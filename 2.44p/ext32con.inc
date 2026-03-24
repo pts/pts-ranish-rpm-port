@@ -49,12 +49,12 @@ kb_hit		proc	C	near
 		jz	@@no_key
 		movzx	eax, ax
 		cmp	al, 0
-		je	@@end
+		je	@@end2
 		mov	ah, 0
-		jmp	@@end
+		jmp	@@end2
 @@no_key:
 		xor	eax, eax
-@@end:
+@@end2:
 		pop	edi
 		pop	esi
 		pop	ebx
@@ -76,22 +76,22 @@ get_key		proc	C	near
 		rm_int	16h
 		movzx	eax, ax
 		cmp	al, 0
-		je	@@end
+		je	@@end3
 		mov	ah, 0
-		jmp	@@end
+		jmp	@@end3
 
 @@get_key_int21:		; Reading keyboard via DOS call will not hog
 		mov	ah, 07h	; CPU cycles, when we run under Windows
 		rm_int	21h
 		movzx	eax, al
 		cmp	al, 0
-		jne	@@end
+		jne	@@end3
 		mov	ah, 07h
 		rm_int	21h
 		mov	ah, al
 		mov	al, 0
 		movzx	eax, ax
-@@end:
+@@end3:
 		pop	edi
 		pop	esi
 		pop	ebx
@@ -204,16 +204,16 @@ write_string	proc	C 	near
 		push	es
 		mov	es, video_sel
 		cld
-		jmp	@@read
-    @@write:
+		jmp	@@read2
+@@write2:
     		cmp	edi, 4000	; max screen length 
-    		ja	@@exit
+		ja	@@exit2
 		stosw
-    @@read:
+@@read2:
 		lodsb
 		cmp	al, 0
-		jne	@@write
-    @@exit:
+		jne	@@write2
+@@exit2:
 		pop	es
 
 		pop	edi
@@ -245,22 +245,22 @@ write_block	proc	C 	near
 		dec	edi
 		shl	edi, 1		; two bytes per char
 
-		jmp	@@read
-    @@write:
+		jmp	@@read4
+@@write4:
     		cmp	edi, 4000	; max screen length 
-    		ja	@@exit
+		ja	@@exit4
 		stosw
-    @@read:
+@@read4:
 		lodsb
 		cmp	al, 0
-		je	@@exit
+		je	@@exit4
 		cmp	al, 13		; '\r' - ignoring it
-		je	@@read
+		je	@@read4
 		cmp	al, 10		; '\n' - go to the new line
-		jne	@@write
+		jne	@@write4
 		inc	@@y
 		jmp	@@next_row
-    @@exit:
+@@exit4:
 		pop	edi
 		pop	esi
 		pop	es
@@ -292,7 +292,7 @@ save_window	proc	C 	near
 		mov	ds, video_sel
 		
 		mov	ecx, @@h
-@@next_row:
+@@next_row2:
 		push	ecx
 		mov	ecx, @@w
 		rep movsw
@@ -301,7 +301,7 @@ save_window	proc	C 	near
 		sub	esi, @@w
 		pop	ecx
 
-		loop	@@next_row
+		loop	@@next_row2
 
 		pop	edi
 		pop	esi
@@ -332,7 +332,7 @@ load_window	proc	C 	near
 		mov	es, video_sel
 		
 		mov	ecx, @@h
-@@next_row:
+@@next_row3:
 		push	ecx
 		mov	ecx, @@w
 		rep movsw
@@ -341,7 +341,7 @@ load_window	proc	C 	near
 		sub	edi, @@w
 		pop	ecx
 
-		loop	@@next_row
+		loop	@@next_row3
 
 		pop	edi
 		pop	esi
@@ -374,7 +374,7 @@ clear_window	proc	C 	near
 		mov	ah, byte ptr @@attr
 
 		mov	ecx, @@h
-@@next_row:
+@@next_row4:
 		push	ecx
 		mov	ecx, @@w
 		rep stosw
@@ -383,7 +383,7 @@ clear_window	proc	C 	near
 		sub	edi, @@w
 		pop	ecx
 
-		loop	@@next_row
+		loop	@@next_row4
 
 		pop	edi
 		pop	esi
@@ -430,11 +430,11 @@ border_window	proc	C 	near	; Min window w=3, h=1
 		
 		mov	ecx, @@h
 		cmp	ecx, 1
-		jbe	@@end
+		jbe	@@end5
 		sub	ecx, 2
 		jz	@@bottom_row
 @@middle_rows:
-@@next_row:
+@@next_row5:
 		push	ecx
 		lodsb			; Left side
 		stosw
@@ -450,7 +450,7 @@ border_window	proc	C 	near	; Min window w=3, h=1
 		sub	esi, 3		; Repeat same characters
 		pop	ecx
 
-		loop	@@next_row
+		loop	@@next_row5
 
 		add	esi, 3
 @@bottom_row:
@@ -462,7 +462,7 @@ border_window	proc	C 	near	; Min window w=3, h=1
 		rep stosw
 		lodsb			; Bottom row - right corner
 		stosw
-@@end:
+@@end5:
 		pop	edi
 		pop	esi
 		pop	es

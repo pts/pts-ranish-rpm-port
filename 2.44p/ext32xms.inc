@@ -33,7 +33,7 @@ xms_init	proc	near
 		mov	ah, 05h		; Local enable A20 line
 		call	XMS_call
 		or	ax, ax		; AX=0001 success
-		jz	@@error		; AX=0000 failure
+		jz	@@error4	; AX=0000 failure
 		
 		check_point 12
 		mov	ah, 08h		; Query free extended memory
@@ -45,7 +45,7 @@ xms_init	proc	near
 		and	ax, 0F000h	; Align on 4k page boundary
 		mov	mem_size, eax
 		cmp	eax, offset min_mem_size ; Do we have enough memory?
-		jb	@@error
+		jb	@@error4
 		
 		check_point 13
 		mov	ah, 09h		; Allocate extended memory block
@@ -53,7 +53,7 @@ xms_init	proc	near
 		shr	edx, 10		; convert to Kb
 		call	XMS_call
 		or	ax, ax
-		jz	@@error
+		jz	@@error4
 
 		mov	word ptr mem_handle, dx
 		
@@ -83,18 +83,18 @@ xms_init	proc	near
 		mov	dx, word ptr mem_handle
 		call	XMS_call
 		;or	ax, ax		; there is nothing we could or should
-		;jz	@@error		; do with errors now, so we ingnoring
+		;jz	@@error4	; do with errors now, so we ingnoring
 					; them
 		mov	ah, 0Ah		; Free extended memory block
 		mov	dx, word ptr mem_handle
 		call	XMS_call
 		;or	ax, ax
-		;jz	@@error
+		;jz	@@error4
 		
 		mov	ah, 06h		; Local disable A20 line
 		call	XMS_call
 		;or	ax, ax
-		;jz	@@error
+		;jz	@@error4
 
 		call	mouse_done
 		;
@@ -112,8 +112,8 @@ xms_init	proc	near
 		mov	dx, word ptr mem_handle
 		call	XMS_call
 		;or	ax, ax
-		;jz	@@error
-@@error:
+		;jz	@@error4
+@@error4:
 		stc
 		ret
 

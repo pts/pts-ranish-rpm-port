@@ -43,7 +43,7 @@ raw_init	proc	near
 		
 		mov	ah, 88h		; Get amount of memory above 1M in K
 		int	15h
-		;jc	@@error
+		;jc	@@error3
 
 		movzx	eax, ax		; convert to bytes
 		shl	eax, 10
@@ -52,14 +52,14 @@ raw_init	proc	near
 		;mov	mem_addr, 100000h ; segment base = 1M (default value)
 
 		cmp	eax, offset min_mem_size ; Do we have enough memory?
-		jb	@@error
+		jb	@@error3
 		
 		;
 		; Enable A20 line
 		;
 		check_point 16
 	        call	enableA20
-		jc	@@error
+		jc	@@error3
 
 		call	prepare_protected_mode
 		call	switch_to_protected_mode ; switches to 32-bit stack
@@ -78,7 +78,7 @@ raw_init	proc	near
 		clc
 		ret
 
-@@error:	stc
+@@error3:	stc
 		ret
 
 raw_init	endp
@@ -439,7 +439,7 @@ int_00:		rept	8	; Interrupt handlers  0 - 7 (Exceptions)
 		mov	di, X
 		mov	al, ' '
 		mov	ah, ATTR
-@@next_line:
+@@next_line2:
 		push	cx
 		push	di
 		mov	cx, 58
@@ -447,7 +447,7 @@ int_00:		rept	8	; Interrupt handlers  0 - 7 (Exceptions)
 		pop	di
 		pop	cx
 		add	di, 160
-		loop	@@next_line
+		loop	@@next_line2
 
 		mov	si, offset exc_msg	; Print "Exception"
 		mov	di, X+160+2
@@ -474,13 +474,13 @@ int_00:		rept	8	; Interrupt handlers  0 - 7 (Exceptions)
 		jbe	@@scan
 		mov	cx, 15		; Int 15, & 19-31 are reserved by Intel
 @@scan:
-		jcxz	@@print
-@@next_char:	lodsb
+		jcxz	@@print2
+@@next_char2:	lodsb
 		cmp	al, 0
-		jne	@@next_char
+		jne	@@next_char2
 		dec	cx		; zero found - passed another string
 		jmp	@@scan
-@@print:
+@@print2:
 		call	wr_string
 
 		mov	di, X+1*160+86		; Printing EIP
@@ -598,13 +598,13 @@ wr_string_eq:
 		mov	al, '='
 		stosw
 		jmp	short	@@tail_sp
-@@next_char:
+@@next_char3:
 		stosw
 wr_string:
 		mov	ah, ATTR
 		lodsb
 		or	al, al
-		jne	@@next_char
+		jne	@@next_char3
 @@tail_sp:
 		mov	al, ' '
 		stosw

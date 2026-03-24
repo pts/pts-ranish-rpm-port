@@ -627,13 +627,13 @@ memcmp		proc	C	near
 		mov	edi, @@s2
 
 		repe cmpsb
-		jz	@@end
+		jz	@@end2
 		dec	esi
 		dec	edi
 		lodsb
 		sub	al, [edi]
 		movsx	eax, al
-@@end:
+@@end2:
 		pop	edi
 		pop	esi
 		
@@ -686,13 +686,13 @@ strcmp		proc	C	near
 		mov	ah, [edi]
 		inc	edi
 		cmp	al, ah
-		jne	@@end
+		jne	@@end3
 		cmp	al, 0
-		je	@@end
+		je	@@end3
 		cmp	ah, 0
-		je	@@end
+		je	@@end3
 		jmp	@@next_char
-@@end:
+@@end3:
 		sub	al, ah
 		mov	ah, 0
 
@@ -718,18 +718,18 @@ strncmp		proc	C	near
 		mov	esi, @@s1
 		mov	edi, @@s2
 
-@@next_char:
+@@next_char4:
 		lodsb
 		mov	ah, [edi]
 		inc	edi
 		cmp	al, ah
-		jne	@@end
+		jne	@@end4
 		cmp	al, 0
-		je	@@end
+		je	@@end4
 		cmp	ah, 0
-		je	@@end
-		loop	@@next_char
-@@end:
+		je	@@end4
+		loop	@@next_char4
+@@end4:
 		sub	al, ah
 		mov	ah, 0
 
@@ -754,7 +754,7 @@ strcmpi		proc	C	near
 		mov	esi, @@s1
 		mov	edi, @@s2
 
-@@next_char:
+@@next_char5:
 		lodsb
 		mov	ah, [edi]
 		inc	edi
@@ -762,8 +762,8 @@ strcmpi		proc	C	near
 		jne	@@not_equ
 @@char_equ:
 		cmp	al, 0
-		je	@@end
-		jmp	@@next_char
+		je	@@end5
+		jmp	@@next_char5
 @@not_equ:
 		cmp	al, 'a'
 		jb	@@skip1
@@ -778,8 +778,8 @@ strcmpi		proc	C	near
 		sub	ah, 'a'-'A'
 	@@skip2:
 		cmp	al, ah
-		je	@@next_char
-@@end:
+		je	@@next_char5
+@@end5:
 		sub	al, ah
 		mov	ah, 0
 
@@ -805,33 +805,33 @@ strncmpi	proc	C	near
 		mov	esi, @@s1
 		mov	edi, @@s2
 
-@@next_char:
+@next_char_6:
 		lodsb
 		mov	ah, [edi]
 		inc	edi
 		cmp	al, ah
-		jne	@@not_equ
-@@char_equ:
+		jne	@@not_equ6
+@@char_equ6:
 		cmp	al, 0
-		je	@@end
-		loop	@@next_char
-		jmp	@@end
-@@not_equ:
+		je	@@end6
+		loop	@next_char_6
+		jmp	@@end6
+@@not_equ6:
 		cmp	al, 'a'
-		jb	@@skip1
+		jb	@@skip16
 		cmp	al, 'z'
-		ja	@@skip1
+		ja	@@skip16
 		sub	al, 'a'-'A'
-	@@skip1:
+@@skip16:
 		cmp	ah, 'a'
-		jb	@@skip2
+		jb	@@skip26
 		cmp	ah, 'z'
-		ja	@@skip2
+		ja	@@skip26
 		sub	ah, 'a'-'A'
-	@@skip2:
+@@skip26:
 		cmp	al, ah
-		je	@@char_equ
-@@end:
+		je	@@char_equ6
+@@end6:
 		sub	al, ah
 		mov	ah, 0h
 
@@ -856,11 +856,11 @@ strcpy		proc	C	near
 		
 		push	edi
 		cld
-@@next_char:
+@@next_char7:
 		lodsb
 		stosb
 		cmp	al, 0
-		jne	@@next_char
+		jne	@@next_char7
 		
 		pop	eax
 
@@ -886,14 +886,14 @@ strncpy		proc	C	near
 		
 		push	edi
 		cld
-@@next_char:
+@@next_char8:
 		cmp	ecx, @@n
 		je	@@stop
 		lodsb
 		stosb
 		inc	ecx
 		cmp	al, 0
-		jne	@@next_char
+		jne	@@next_char8
 		jmp	@@done
 @@stop:
 		mov	al, 0

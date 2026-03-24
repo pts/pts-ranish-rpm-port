@@ -62,7 +62,7 @@ hard_disk_get_info	proc	C	near
 		push	edi
 		rm_int	13h
 		pop	edi
-		jc	@@error		
+		jc	@@error6
 
 		movzx	eax, dl
 		mov	@@num_disks, eax
@@ -163,10 +163,10 @@ COMMENT %
 @@dont_save_cyls:
 @@no_lba:
 		mov	eax, @@num_disks
-		jmp	@@end
-@@error:
+		jmp	@@end6
+@@error6:
 		mov	eax, -1
-@@end:
+@@end6:
 		pop	edi
 		pop	esi
 		pop	ebx
@@ -219,7 +219,7 @@ disk_operation	proc	near
 		cmp	eax, 1023 ; cyl
 		jbe	@@cyl_ok
 		stc
-		jmp	@@end
+		jmp	@@end7
 	@@cyl_ok:
 		mov	dh, dl	; head
 		mov	ch, al	; cyl-lo
@@ -231,7 +231,7 @@ disk_operation	proc	near
 		xor	ebx, ebx	; beginning of the buffer
 @@int13:
 		rm_int  13h
-@@end:
+@@end7:
 		ret
 
 disk_operation	endp
@@ -260,7 +260,7 @@ hard_disk_read	proc	C	near
 		mov	ah, 2   	; read
 		call	disk_operation
 		pop	ecx		; number of sectors read
-		jc	@@error
+		jc	@@error8
 
 		push	ecx		; copy read data to _DATA segment
 		shl	ecx, 7		; 128 dwords per sector
@@ -280,10 +280,10 @@ hard_disk_read	proc	C	near
 
 		xor	eax, eax
 
-		jmp	@@end
-@@error:
+		jmp	@@end8
+@@error8:
 		mov	eax, -1
-@@end:
+@@end8:
 		pop	edi
 		pop	esi
 		pop	ebx
@@ -305,9 +305,9 @@ hard_disk_write	proc	C	near
 @@write_more:
 		mov	ecx, @@num
 		cmp	ecx, 126  ; max num of sectors that 63k buffer can hold
-		jbe	@@num_sect_ok
+		jbe	@@num_sect_ok2
 		mov	ecx, 126
-@@num_sect_ok:
+@@num_sect_ok2:
 		push	ecx		; copy data from _DATA to I/O buffer
 		shl	ecx, 7		; 128 dwords per sector
 		mov	esi, @@buf	; starting location in _DATA segment
@@ -327,7 +327,7 @@ hard_disk_write	proc	C	near
 		mov	ah, 3  ; write
 		call	disk_operation
 		pop	ecx
-		jc	@@error
+		jc	@@error9
 
 		add	@@rel, ecx
 		sub	@@num, ecx
@@ -335,10 +335,10 @@ hard_disk_write	proc	C	near
 
 		xor	eax, eax
 
-		jmp	@@end
-@@error:
+		jmp	@@end9
+@@error9:
 		mov	eax, -1
-@@end:
+@@end9:
 		pop	edi
 		pop	esi
 		pop	ebx
@@ -372,9 +372,9 @@ hard_disk_clear	proc	C	near
 @@clear_more:
 		mov	ecx, @@num
 		cmp	ecx, 126  ; max num of sectors that 63k buffer can hold
-		jbe	@@num_sect_ok
+		jbe	@@num_sect_ok3
 		mov	ecx, 126
-@@num_sect_ok:
+@@num_sect_ok3:
 		mov	edi, @@rel
 		mov	esi, @@hd_info
 
@@ -382,7 +382,7 @@ hard_disk_clear	proc	C	near
 		mov	ah, 3  ; write
 		call	disk_operation
 		pop	ecx
-		jc	@@error
+		jc	@@error10
 
 		add	@@rel, ecx
 		sub	@@num, ecx
@@ -390,10 +390,10 @@ hard_disk_clear	proc	C	near
 
 		xor	eax, eax
 
-		jmp	@@end
-@@error:
+		jmp	@@end10
+@@error10:
 		mov	eax, -1
-@@end:
+@@end10:
 		pop	edi
 		pop	esi
 		pop	ebx
@@ -429,21 +429,21 @@ hard_disk_verify	proc	C	near
 		call	disk_operation
 		pop	ecx
 		pop	ebx
-		jc	@@error
+		jc	@@error11
 		
 		add	@@num_done, ecx
 		add	@@rel, ecx
 		sub	@@num, ecx
 		jnz	@@verify_more
 
-		jmp	@@end
-@@error:			; Lets cut num sectors in half and try again
+		jmp	@@end11
+@@error11:			; Lets cut num sectors in half and try again
 		cmp	ecx, 1
-		je	@@end	; Nothing is left; this is the bad sector
+		je	@@end11	; Nothing is left; this is the bad sector
 		shr	ecx, 1	 ; ecx = ecx/2;
 		sub	ebx, ecx  ; Leave the rest for the next iteration
 		jmp	@@verify_more
-@@end:
+@@end11:
 		mov	eax, @@num_done
 
 		pop	edi
@@ -515,18 +515,18 @@ floppy_operation proc	near
 		pop	ecx
 		pop	ebx
 		pop	eax
-		jnc	@@end
+		jnc	@@end12
 		
 		push	eax
 		mov	ah, 0		; reset floppy disk
 		rm_int	13h
 		pop	eax
-		jc	@@end
+		jc	@@end12
 
 		dec	dh
 		jnz	@@try_again	
 		stc
-@@end:
+@@end12:
 		pop	edx		
 		ret
 		
@@ -544,13 +544,13 @@ floppy_disk_read	proc	C	near
 		
 		mov	edx, @@fd_num
 		call	get_floppy_info
-		jc	@@error
-@@read_more:				; Reading one sector at a time
+		jc	@@error13
+@@read_more2:				; Reading one sector at a time
 		mov	edi, @@rel
 		mov	edx, @@fd_num
 		mov	ax, 0201h   	; read 1 sector
 		call	floppy_operation
-		jc	@@error
+		jc	@@error13
 
 		push	ds		; copy read data to _DATA segment
 		mov	ds, buffer_sel
@@ -564,14 +564,14 @@ floppy_disk_read	proc	C	near
 
 		inc	@@rel
 		dec	@@num
-		jnz	@@read_more
+		jnz	@@read_more2
 
 		xor	eax, eax
 
-		jmp	@@end
-@@error:
+		jmp	@@end13
+@@error13:
 		mov	eax, -1
-@@end:
+@@end13:
 		pop	edi
 		pop	esi
 		pop	ebx
@@ -592,8 +592,8 @@ floppy_disk_write	proc	C	near
 		
 		mov	edx, @@fd_num
 		call	get_floppy_info
-		jc	@@error
-@@write_more:				; Writing one sector at a time
+		jc	@@error14
+@@write_more2:				; Writing one sector at a time
 		push	ecx
 		push	es		; copy data from _DATA to I/O buffer
 		mov	es, buffer_sel
@@ -610,18 +610,18 @@ floppy_disk_write	proc	C	near
 		mov	edx, @@fd_num
 		mov	ax, 0301h   	; write 1 sector
 		call	floppy_operation
-		jc	@@error
+		jc	@@error14
 
 		inc	@@rel
 		dec	@@num
-		jnz	@@write_more
+		jnz	@@write_more2
 
 		xor	eax, eax
 
-		jmp	@@end
-@@error:
+		jmp	@@end14
+@@error14:
 		mov	eax, -1
-@@end:
+@@end14:
 		pop	edi
 		pop	esi
 		pop	ebx
