@@ -710,9 +710,9 @@ enter_32_bit	proc	far
 		public	copy_to_zero_sel
 		public  set_on_exit_jump
 
-		;extrn	main: near
+		extrn	main: near
 		;extrn	mem_lib_init: near
-		extrn	@main$qippc: near
+		;extrn	@main$qippc: near
 		extrn	@mem_lib_init$qpcl: near
 
 		;
@@ -794,7 +794,8 @@ enter_32_bit	proc	far
 		;
 		push	eax		; Array of arguments  (argv)
 		push	ebx		; Number of arguments (argc)
-		call	@main$qippc
+		call	main
+		;call	@main$qippc
 		add	esp, 8
 		;
 		; Exiting

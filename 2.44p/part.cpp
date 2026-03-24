@@ -11,7 +11,7 @@ void ask_and_install_to_floppy(void)
 }
 #endif
 
-void main(int argc, char **argv)
+extern "C" void main(int argc, char **argv)
 {
  int hd=0x80;
 
