@@ -22,9 +22,10 @@ public	WriteString
 _TEXT 		segment			; 32-bit protected mode code
 ;----------------------------------------------------------------------
 
-delay		proc	C	near
-
-		arg	@@t: dword
+delay		proc	near
+		enter	0, 0
+		;arg	@@t: dword
+		@@t equ dword ptr [ebp+8]
 		
 		mov	ah, 86h		; wait
 		mov	edx, @@t
@@ -33,13 +34,14 @@ delay		proc	C	near
 		shr	ecx, 16
 		rm_int	15h		; cx:dx is wait time in microseconds
 
+		leave
 		ret
 
 delay		endp
 
 ;----------------------------------------------------------------------
 
-kb_hit		proc	C	near
+kb_hit		proc	near
 
 		push	ebx
 		push	esi
@@ -64,7 +66,7 @@ kb_hit		proc	C	near
 kb_hit		endp
 
 ;----------------------------------------------------------------------
-get_key		proc	C	near
+get_key		proc	near
 
 		push	ebx
 		push	esi
@@ -102,9 +104,10 @@ get_key		endp
 
 ;----------------------------------------------------------------------
 
-put_key		proc	C	near
-
-		arg	@@k: dword
+put_key		proc	near
+		enter	0, 0
+		;arg	@@k: dword
+		@@k equ dword ptr [ebp+8]
 
 		push	ebx
 		push	esi
@@ -121,15 +124,18 @@ put_key		proc	C	near
 		pop	esi
 		pop	ebx
 
+		leave
 		ret
 
 put_key		endp
 
 ;----------------------------------------------------------------------
 
-move_cursor	proc	C	near
-
-		arg	@@x: dword, @@y: dword
+move_cursor	proc	near
+		enter	0, 0
+		;arg	@@x: dword, @@y: dword
+		@@x equ dword ptr [ebp+8]
+		@@y equ dword ptr [ebp+0Ch]
 		
 		push	ebx
 		push	esi
@@ -147,15 +153,18 @@ move_cursor	proc	C	near
 		pop	esi
 		pop	ebx
 
+		leave
 		ret
 
 move_cursor	endp
 
 ;----------------------------------------------------------------------
 
-save_cursor	proc	C	near
-
-		arg	@@px: dword, @@py: dword
+save_cursor	proc	near
+		enter	0, 0
+		;arg	@@px: dword, @@py: dword
+		@@px equ dword ptr [ebp+8]
+		@@py equ dword ptr [ebp+0Ch]
 		
 		push	ebx
 		push	esi
@@ -180,15 +189,20 @@ save_cursor	proc	C	near
 		pop	esi
 		pop	ebx
 
+		leave
 		ret
 
 save_cursor	endp
 
 ;----------------------------------------------------------------------
 
-write_string	proc	C 	near
-
-		arg	@@attr: dword, @@x: dword, @@y: dword, @@s:dword
+write_string	proc	near
+		enter	0, 0
+		;arg	@@attr: dword, @@x: dword, @@y: dword, @@s:dword
+		@@attr equ dword ptr [ebp+8]
+		@@x equ dword ptr [ebp+0Ch]
+		@@y equ dword ptr [ebp+10h]
+		@@s equ dword ptr [ebp+14h]
 
 		push	esi
 		push	edi
@@ -220,13 +234,19 @@ write_string	proc	C 	near
 		pop	edi
 		pop	esi
 
+		leave
 		ret
 
 write_string	endp
 
-WriteString			proc		C near
-
-		arg	@@attr: dword, @@x: dword, @@y: dword, @@s:dword, @@n:dword
+WriteString	proc	near
+		enter	0, 0
+		;arg	@@attr: dword, @@x: dword, @@y: dword, @@s:dword, @@n:dword
+		@@attr equ dword ptr [ebp+8]
+		@@x equ dword ptr [ebp+0Ch]
+		@@y equ dword ptr [ebp+10h]
+		@@s equ dword ptr [ebp+14h]
+		@@n equ dword ptr [ebp+18h]
 
 		push	esi
 		push	edi
@@ -263,15 +283,20 @@ WriteString			proc		C near
 		pop	edi
 		pop	esi
 
+		leave
 		ret
 
-WriteString			endp
+WriteString	endp
 
 ;----------------------------------------------------------------------
 
-write_block	proc	C 	near
-
-		arg	@@attr: dword, @@x: dword, @@y: dword, @@s:dword
+write_block	proc	near
+		enter	0, 0
+		;arg	@@attr: dword, @@x: dword, @@y: dword, @@s:dword
+		@@attr equ dword ptr [ebp+8]
+		@@x equ dword ptr [ebp+0Ch]
+		@@y equ dword ptr [ebp+10h]
+		@@s equ dword ptr [ebp+14h]
 
 		push	es
 		push	esi
@@ -309,16 +334,22 @@ write_block	proc	C 	near
 		pop	esi
 		pop	es
 
+		leave
 		ret
 
 write_block	endp
 
 ;----------------------------------------------------------------------
 
-save_window	proc	C 	near
+save_window	proc	near
+		enter	0, 0
+		;arg		@@x: dword, @@y: dword, @@w: dword, @@h: dword, @@buf:dword
+		@@x equ dword ptr [ebp+8]
+		@@y equ dword ptr [ebp+0Ch]
+		@@w equ dword ptr [ebp+10h]
+		@@h equ dword ptr [ebp+14h]
+		@@buf equ dword ptr [ebp+18h]
 
-		arg		@@x: dword, @@y: dword, \
-				@@w: dword, @@h: dword, @@buf:dword
 		push	ds
 		push	esi
 		push	edi
@@ -350,17 +381,23 @@ save_window	proc	C 	near
 		pop	edi
 		pop	esi
 		pop	ds
-		
+
+		leave
 		ret
 
 save_window	endp
 
 ;----------------------------------------------------------------------
 
-load_window	proc	C 	near
+load_window	proc	near
+		enter	0, 0
+		;arg		@@x: dword, @@y: dword, @@w: dword, @@h: dword, @@buf:dword
+		@@x equ dword ptr [ebp+8]
+		@@y equ dword ptr [ebp+0Ch]
+		@@w equ dword ptr [ebp+10h]
+		@@h equ dword ptr [ebp+14h]
+		@@buf equ dword ptr [ebp+18h]
 
-		arg		@@x: dword, @@y: dword, \
-				@@w: dword, @@h: dword, @@buf:dword
 		push	es
 		push	esi
 		push	edi
@@ -390,17 +427,23 @@ load_window	proc	C 	near
 		pop	edi
 		pop	esi
 		pop	es
-		
+
+		leave
 		ret
 
 load_window	endp
 
 ;----------------------------------------------------------------------
 
-clear_window	proc	C 	near
+clear_window	proc	near
+		enter	0, 0
+		;arg	@@attr:dword, @@x: dword, @@y: dword, @@w: dword, @@h: dword
+		@@attr equ dword ptr [ebp+8]
+		@@x equ dword ptr [ebp+0Ch]
+		@@y equ dword ptr [ebp+10h]
+		@@w equ dword ptr [ebp+14h]
+		@@h equ dword ptr [ebp+18h]
 
-		arg	@@attr:dword, @@x: dword, @@y: dword, \
-				      @@w: dword, @@h: dword
 		push	es
 		push	esi
 		push	edi
@@ -433,16 +476,23 @@ clear_window	proc	C 	near
 		pop	esi
 		pop	es
 
+		leave
 		ret
 
 clear_window	endp
 
 ;----------------------------------------------------------------------
 
-border_window	proc	C 	near	; Min window w=3, h=1
+border_window	proc	near	; Min window w=3, h=1
+		enter	0, 0
+		;arg	@@attr:dword, @@x: dword, @@y: dword, @@w: dword, @@h: dword, @@b: dword
+		@@attr equ dword ptr [ebp+8]
+		@@x equ dword ptr [ebp+0Ch]
+		@@y equ dword ptr [ebp+10h]
+		@@w equ dword ptr [ebp+14h]
+		@@h equ dword ptr [ebp+18h]
+		@@b equ dword ptr [ebp+1ch]
 
-		arg	@@attr:dword, @@x: dword, @@y: dword, \
-				      @@w: dword, @@h: dword, @@b: dword
 		push	es
 		push	esi
 		push	edi
@@ -511,6 +561,7 @@ border_window	proc	C 	near	; Min window w=3, h=1
 		pop	esi
 		pop	es
 
+		leave
 		ret
 
 border_window	endp

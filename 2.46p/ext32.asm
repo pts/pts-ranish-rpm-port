@@ -802,9 +802,10 @@ enter_32_bit	endp
 
 ;----------------------------------------------------------------------
 
-exit		proc	C	near
-
-		arg	@@status: dword
+exit		proc	near
+		enter	0, 0
+		;arg	@@status: dword
+		@@status equ dword ptr [ebp+8]
 
 		mov	eax, @@status
 		jmp	pm_exit_32	; Exiting from 32-bit to 16-bit code
@@ -831,23 +832,31 @@ get_startup_hd	endp
 
 ;----------------------------------------------------------------------
 
-set_on_exit_jump	proc	C	near
+set_on_exit_jump	proc	near
+		enter	0, 0
 
-		arg	@@jump_addr: dword, @@jump_dl
+		;arg	@@jump_addr: dword, @@jump_dl
+		@@jump_addr equ dword ptr [ebp+8]
+		@@jump_dl equ dword ptr [ebp+0Ch]
 
 		mov	eax, @@jump_addr
 		mov	exit_jump_addr, eax
 		mov	eax, @@jump_dl
 		mov	exit_jump_dl, al
+
+		leave
 		ret
 
 set_on_exit_jump	endp
 
 ;----------------------------------------------------------------------
 
-copy_to_zero_sel	proc	C	near
-
-		arg	@@addr: dword, @@buf: dword, @@len: dword
+copy_to_zero_sel	proc	near
+		enter	0, 0
+		;arg	@@addr: dword, @@buf: dword, @@len: dword
+		@@addr equ dword ptr [ebp+8]
+		@@buf equ dword ptr [ebp+0Ch]
+		@@len equ dword ptr [ebp+10h]
 		
 		push	esi
 		push	edi
@@ -869,6 +878,7 @@ copy_to_zero_sel	proc	C	near
 		pop	edi
 		pop	esi
 
+		leave
 		ret
 
 copy_to_zero_sel	endp
@@ -878,8 +888,8 @@ IFDEF MOUSE_AND_VIDEO
 
 public		get_mouse, set_mouse_resolution
 
-get_mouse	proc	C	near
-		
+get_mouse	proc	near
+		enter	0, 0
 		arg	@@x_ptr: dword, @@y_ptr:dword, @@bt_ptr:dword
 
 		push	esi
@@ -914,14 +924,14 @@ get_mouse	proc	C	near
 		pop	edi
 		pop	esi
 
-		
+		leave
 		ret
 
 get_mouse	endp
 
 
-set_mouse_resolution	proc	C	near
-		
+set_mouse_resolution	proc	near
+		enter	0, 0
 		arg	@@x: dword, @@y:dword
 
 		push	esi
@@ -954,10 +964,11 @@ set_mouse_resolution	proc	C	near
 		pop	edi
 		pop	esi
 
-		
+		leave
 		ret
 
 set_mouse_resolution	endp
+
 ENDIF
 
 ;----------------------------------------------------------------------

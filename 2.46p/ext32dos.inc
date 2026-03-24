@@ -13,9 +13,11 @@ public  write
 _TEXT 		segment			; 32-bit protected mode code
 ;----------------------------------------------------------------------
 
-open		proc	C	near
-
-		arg	@@path: dword, @@mode: dword
+open		proc	near
+		enter	0, 0
+		;arg	@@path: dword, @@mode: dword
+		@@path equ dword ptr [ebp+8]
+		@@mode equ dword ptr [ebp+0Ch]
 
 		push	ebx
 		push	esi
@@ -64,13 +66,18 @@ open		proc	C	near
 		pop	esi
 		pop	ebx
 
+		leave
 		ret
+
 open		endp
 
 ;----------------------------------------------------------------------
-stclose		proc	C	near	; sets file date/time and close file
-
-		arg	@@fd: dword, @@date: dword, @@time: dword
+stclose		proc	near	; sets file date/time and close file
+		enter	0, 0
+		;arg	@@fd: dword, @@date: dword, @@time: dword
+		@@fd equ dword ptr [ebp+8]
+		@@date equ dword ptr [ebp+0Ch]
+		@@time equ dword ptr [ebp+10h]
 
 		push	ebx
 		push	esi
@@ -89,9 +96,10 @@ stclose		endp
 
 ;----------------------------------------------------------------------
 
-close		proc	C	near
-
-		arg	@@fd: dword
+close		proc	near
+		enter	0, 0
+		;arg	@@fd: dword
+		@@fd equ dword ptr [ebp+8]
 
 		push	ebx
 		push	esi
@@ -113,16 +121,21 @@ stclose_reentry:
 		pop	esi
 		pop	ebx
 
+		leave
 		ret
+
 close		endp
 
 ;----------------------------------------------------------------------
 
 ;----------------------------------------------------------------------
 
-lseek		proc	C	near
-
-		arg	@@fd: dword, @@pos: dword, @@mode: dword
+lseek		proc	near
+		enter	0, 0
+		;arg	@@fd: dword, @@pos: dword, @@mode: dword
+		@@fd equ dword ptr [ebp+8]
+		@@pos equ dword ptr [ebp+0Ch]
+		@@mode equ dword ptr [ebp+10h]
 
 		push	ebx
 		push	esi
@@ -151,15 +164,20 @@ lseek		proc	C	near
 		pop	esi
 		pop	ebx
 
+		leave
 		ret
 lseek		endp
 
 ;----------------------------------------------------------------------
 
-read		proc	C	near
-
-		arg	@@fd: dword, @@buf: dword, @@len: dword
-		local	@@read: dword
+read		proc	near
+		enter	4, 0
+		;arg	@@fd: dword, @@buf: dword, @@len: dword
+		;local	@@read: dword
+		@@fd equ dword ptr [ebp+8]
+		@@buf equ dword ptr [ebp+0Ch]
+		@@len equ dword ptr [ebp+10h]
+		@@read equ dword ptr [ebp-4]
 
 		push	ebx
 		push	esi
@@ -210,15 +228,20 @@ read		proc	C	near
 		pop	esi
 		pop	ebx
 
+		leave
 		ret
 read		endp
 
 ;----------------------------------------------------------------------
 
-write		proc	C	near
-
-		arg	@@fd: dword, @@buf: dword, @@len: dword
-		local	@@written: dword
+write		proc	near
+		enter	4, 0
+		;arg	@@fd: dword, @@buf: dword, @@len: dword
+		;local	@@written: dword
+		@@fd equ dword ptr [ebp+8]
+		@@buf equ dword ptr [ebp+0Ch]
+		@@len equ dword ptr [ebp+10h]
+		@@written equ dword ptr [ebp-4]
 
 		push	ebx
 		push	esi
@@ -270,6 +293,7 @@ write		proc	C	near
 		pop	esi
 		pop	ebx
 
+		leave
 		ret
 write		endp
 

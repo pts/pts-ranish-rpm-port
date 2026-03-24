@@ -109,8 +109,8 @@ COMMENT	%
 		jne	@@exit		; Not a VGA BIOS
 %
 ;--------------------------------------------------------------	
-set_graph_mode	proc	C	near
-
+set_graph_mode	proc	near
+		enter	0, 0
 		arg	@@comp: dword
 		
 		push	ebx
@@ -151,13 +151,14 @@ set_graph_mode	proc	C	near
 		pop	edi
 		pop	esi
 		pop	ebx
-		
+
+		leave
 		ret
 
 set_graph_mode	endp
 ;--------------------------------------------------------------	
-set_text_mode	proc	C	near
-
+set_text_mode	proc	near
+		enter	0, 0
 		arg	@@comp: dword
 		
 		push	ebx
@@ -186,7 +187,8 @@ set_text_mode	proc	C	near
 		pop	edi
 		pop	esi
 		pop	ebx
-		
+
+		leave
 		ret
 
 set_text_mode	endp
@@ -231,12 +233,13 @@ set_video_mode	proc	near
 		rep outsw
 		;sti
 
+		leave
 		ret
 
 set_video_mode	endp
 ;--------------------------------------------------------------	
-put_pixel	proc	C	near
-
+put_pixel	proc	near
+		enter	0, 0
 		arg	@@color: dword, @@x:dword, @@y:dword
 
 		push	ebx
@@ -280,6 +283,7 @@ put_pixel	proc	C	near
 		pop	esi
 		pop	ebx
 
+		leave
 		ret
 put_pixel	endp
 ;--------------------------------------------------------------	
