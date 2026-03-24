@@ -43,7 +43,7 @@ dpmi_init	proc	near
 
 		mov	ax, 1687h	; Get DPMI host address
 		int	2fh
-		cmp	ax, 0
+		cmp_ax_imm16 0  ; cmp ax, 0  ; !! Remove special-case.
 		jne	@@no_dpmi	; DPMI host is not installed
 
 		mov	word ptr DPMI_switch,   di

@@ -117,7 +117,8 @@ setup_descriptors:
 		set_desc_base1	code16_dsc	; with eax
 		set_desc_base1	data16_dsc	; with eax
 
-		add	eax, offset data16_size	; eax = linear addr of code32
+		;add eax, offset data16_size  ; Avoid TASM 5.3 warning:  Operand size conflict
+		dw 566h, offset data16_size, 0  ; add	eax, offset data16_size	; eax = linear addr of code32
 		mov	ecx, offset code32_size
 
 		set_desc_base1	code32_dsc	; with eax
@@ -158,7 +159,8 @@ switch_to_protected_mode	proc	near
 
 		mov	rm_esp, esp	; saving 16-bit real-mode stack ptr
 
-		lgdt	pm_gdtr		; 2. Load GDT
+		db 0Fh
+		  dw 1601h, offset pm_gdtr  ; lgdt pm_gdtr  ; For WASM.  ; 2. Load GDT
 		
 		mov	eax, cr0	; 3. Set PE (protection enable) bit
 		or	al,  01h
@@ -179,7 +181,8 @@ code16_sel_jmp	DW	?
 
 		;ltr	...		; 7. Load task register
 		
-		lidt	pm_idtr		; 8. Load protected mode IDT
+		db 0Fh
+		  dw 1E01h, offset pm_idtr  ; lidt pm_idtr  ; For WASM.  ; 8. Load protected mode IDT
 		
 		push	tmp_flag_ret	; flags and return address
 		mov	eax, tmp_eax
@@ -220,7 +223,8 @@ switch_to_real_mode	proc	near
 		mov	fs, ax		;    expand up (E=0), writable (W=1)
 		mov	gs, ax		;                  and present (P=1)
 
-		lidt	rm_idtr		; 5. Restore original real mode IDT
+		db 0Fh
+		  dw 1E01h, offset rm_idtr  ; lidt rm_idtr  ; For WASM.  ; 5. Restore original real mode IDT
 
 		mov	eax, cr0	; 6. Clear PE (protection enable) bit
 		and	al, 0FEh

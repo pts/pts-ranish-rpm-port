@@ -84,7 +84,7 @@ hard_disk_get_info	proc	near
 		mov	[edi].sect_per_track, eax
 
 		mov	eax, ecx
-		xchg	ah, al
+		xchgr	ah, al
 		shr	ah, 6
 		movzx	eax, ax
 		inc	eax

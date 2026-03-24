@@ -304,7 +304,7 @@ gateA20:                                ; Hardware gate A20
         in al,40h                       ; Get LSB of current tick counter
         mov ah,al
         in al,40h                       ; Get MSB of current tick counter
-        xchg ah,al                      ; If ax is greater than dx (instead
+        xchgr ah,al                      ; If ax is greater than dx (instead
         cmp ax,dx                       ;  of the opposite), dx will still
         je short @@nexttick             ;  contain the right value because of
         sub dx,ax                       ;  16-bit reg wrap (i.e. 1-ffff=2)

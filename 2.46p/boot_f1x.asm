@@ -269,22 +269,22 @@ disk_get_info:
 		inc	ax	; Now al = number of heads
 		mov	[bp+1Ah], ax
 		mul	cx	; Now ax = number of sectors per cylinder
-		xchg 	ax, di	; Now di = number of sectors per cylinder
+		xchgr 	ax, di	; Now di = number of sectors per cylinder
 		mov	ax, [si+08h]	; rel_sect low
 		mov	dx, [si+0Ah]	; rel_sect high
 		jz	@@lba	; one of CHS dimensions is zero - must use LBA
 		cmp	dx, di
 		jae	@@lba	; if cylinder >= 65536 must use LBA
 		div	di	; Now ax = cylinder, dx = sector on cylinder
-		xchg	ax, dx	; Now ax = sector on cylinder, dx = cylinder
-		div	cl	; Now al = head, ah = sector on head - 1 
+		xchgr	ax, dx	; Now ax = sector on cylinder, dx = cylinder
+		div	cl	; Now al = head, ah = sector on head - 1
 		mov	cl, 2
-		xchg	ch, dl	; Now dh = cyl:15-8,  dl = 0, ch = cyl:7-0
+		xchgr	ch, dl	; Now dh = cyl:15-8,  dl = 0, ch = cyl:7-0
 		shr	dx, cl	; Now dh = cyl:15-10, dl = cyl:9,8 in bits 7,6
-		xchg	ah, cl	; Now ah = 2 (CHS read), cl = sector on head-1 
+		xchgr	ah, cl	; Now ah = 2 (CHS read), cl = sector on head-1
 		inc	cx	; Now ah = 2 (CHS read), cl = sector on head
 		or	cl, dl	; Now cl = cyl:9,8(bits 7,6) and sector in 5-0
-		xchg	dh, al	; Now dh = head, al = cyl:15-10 (0 in bits 7,6)
+		xchgr	dh, al	; Now dh = head, al = cyl:15-10 (0 in bits 7,6)
 		or	al, al	; Is cylinder >= 1024
 		jz	@@int13	; No, it is less than 1024 - we may use CHS
 	@@lba:

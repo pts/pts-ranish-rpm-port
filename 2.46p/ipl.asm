@@ -18,10 +18,13 @@ NL_BOOT		EQU	(M3-start-100h)
 BOOTING		EQU	(M4-start-100h)
 
 BM_CHS		EQU	79Eh
-OPTIONS		EQU	byte ptr [di-FD_CHS+7A2h]
-TIMEOUT		EQU	byte ptr [di-FD_CHS+7A3h]
-DEFAULT		EQU	byte ptr [di-FD_CHS+7A4h]
 FD_CHS		EQU	7AEh
+FD_OPTIONS	EQU	-FD_CHS+7A2h
+FD_TIMEOUT	EQU	-FD_CHS+7A3h
+FD_DEFAULT	EQU	-FD_CHS+7A4h
+;OPTIONS	EQU	byte ptr [di+FD_OTIONS]
+;TIMEOUT	EQU	byte ptr [di+FD_TIMEOUT]
+;DEFAULT	EQU	byte ptr [di+FD_DEFAULT]
 NL_MSG		EQU	0B2h
 
 HD_NUM		EQU	byte ptr [(di-FD_CHS)+(M5-start+600h)]
@@ -71,8 +74,8 @@ start:
 		mov	HD_NUM, al
 		;
 		;
-		mov	bl, BOOTING
-		test	OPTIONS, 1
+		mov	bl, BOOTING AND 255
+		test	byte ptr [di+FD_OPTIONS], 1
 		jz	@@no_virus	; Don't check for viruses
 		;
 		;  Check interrupt vectors (for hooked viruses)
@@ -89,14 +92,14 @@ start:
 		cmp	al, [si]
 		jbe	@@next_int
 @@int_changed:
-		mov	bl, VIRUS
+		mov	bl, VIRUS AND 255
 		call	print
 @@get_a_key:
 		mov	ah, 0		;  Get a key
 		int	16h
 		cmp	al, 0Dh		;  Is it Enter?
 		jne	@@get_a_key
-		mov	bl, NL_BOOT
+		mov	bl, NL_BOOT AND 255
 @@no_virus:
 		;
 		;  If boot manager is configured - load it
@@ -108,7 +111,7 @@ start:
 		call	print		; else print "Booting..." message
 
 		push	di
-		add	al, DEFAULT	; al=0 after call to print
+		add	al, byte ptr [di+FD_DEFAULT]	; al=0 after call to print
 		jnz	@@test_part	; DEFAULT partition is set
 		pop	di
 
@@ -133,7 +136,7 @@ start:
 		; Select new partition
 		;
 @@m1:
-		mov	bl, BOOTING
+		mov	bl, BOOTING AND 255
 @@m2:
 		call	print		; Print prompt
 @@read_key:
@@ -217,7 +220,9 @@ start:
 		jb	@@call_int13	; No - this is a floppy
 		mov	al, BM_NUM_SECT	; From hard disk read BM_NUM_SECT
 
-		cmp	cx, 0FFC1h	; Cyl=1023, Sect=1..63
+		;cmp	cx, word ptr 0FFC1h	; Cyl=1023, Sect=1..63
+		dw 0F981h, 0FFC1h  ; !! Remove to gain 1 byte.
+
 		jb	@@call_int13
 
 		push	ds	; 0	; Read using LBA mode
@@ -240,7 +245,7 @@ start:
 		popa
 
 		loop	@@read_again
-		mov	bl, ERROR	; We tried three times, so we give up
+		mov	bl, ERROR AND 255  ; We tried three times, so we give up
 		jmp	@@m2
 @@read_ok:
 		popa
@@ -271,7 +276,7 @@ start:
 		int	10h		; Print a SPACE
 		pusha
 		mov	ah, 86h		; Wait for a while
-		mov	cl, TIMEOUT
+		mov	cl, byte ptr [di+FD_TIMEOUT]
 		shr	cx, 1
 		sar	dh, 1
 		int	15h
@@ -289,7 +294,7 @@ start:
 		;mov	ax, 0E0Dh	; Print carrige return
 		;int	10h
 		;mov	al, 0Ah		; Print line feed
-		;test	OPTIONS, 02	; If messages are not suppressed
+		;test	byte ptr [di+FD_OPTIONS], 02	; If messages are not suppressed
 		;jz	@@print_lf
 		;mov	ax, 0920h	; Remove the message instead
 		;mov	cl, 13
