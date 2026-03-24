@@ -51,7 +51,7 @@ start:
 		mov	di, 0600h	; First we move the code to 0000h:0600h
 		mov	cx, 0100h
 		cld
-		rep	movsw
+		rep movsw
 		;jmp to the next instruction in the ipl's new code location
 		 DB	0E9h
 		 DW	-(7C00h-0600h)
@@ -382,8 +382,8 @@ STD_IPL		PROC	NEAR
 		CLD
 		MOV	DI,0600h
 		MOV	CX,0100h
-		REPNZ
-		MOVSW
+		db 0F2h  ; repne. !! This should be rep.
+		  movsw
 	      ;	JMP	0000:061D
 		DB	0EAh
 		DW	061Dh, 0000h

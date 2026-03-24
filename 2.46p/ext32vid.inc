@@ -199,7 +199,7 @@ set_video_mode	proc	near
 		outsw
 		mov	dl, 0CEh	; Graphics Controller Index
 		mov	ecx, 0006
-		rep	outsw
+		rep outsw
 
 		push	es
 		xor	eax, eax	; Clear video memory
@@ -207,7 +207,7 @@ set_video_mode	proc	near
 		mov	edi, 0A2000h
 		;mov	es, graph_sel
 		mov	es, zero_sel
-		rep	stosd
+		rep stosd
 		pop	es
 
 		mov	dl, 0DAh	; Video Status Register
@@ -228,7 +228,7 @@ set_video_mode	proc	near
 
 		mov	dl, 0D4h	; CRT Controller Index
 		mov	cl, 14
-		rep	outsw
+		rep outsw
 		;sti
 
 		ret

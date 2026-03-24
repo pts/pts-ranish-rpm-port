@@ -352,7 +352,7 @@ startup		proc	near
 		xor	di, di		; first clear buffer
 		mov	al, 0
 		mov	cx, 128+OWN_CODE_SIZE
-		rep	stosb
+		rep stosb
 
 		mov	si, 80h		; Copy command line arguments
 		xor	di, di
@@ -360,15 +360,13 @@ startup		proc	near
 		mov	cl, al		; cmd_line lenght
 		mov	al, '*'		; fake argv[0]
 		stosb
-		rep
-		  movsb
+		rep movsb
 		pop	ds	; data16_seg
 		pop	cx	; code lenght
 
 		xor	si, si		; Copy our own code and data
 		mov	di, 80h
-		rep
-		  movsb
+		rep movsb
 
 		;
 		;
@@ -723,13 +721,13 @@ enter_32_bit	proc	far
 		mov	ecx, offset bss_start
 		shr	ecx, 2
 		cld
-		rep	movsd		; copy data
+		rep movsd		; copy data
 
 		xor	eax, eax
 		mov	ecx, offset bss_end
 		sub	ecx, edi
 		shr	ecx, 2
-		rep	stosd		; clear bss
+		rep stosd		; clear bss
 		
 		pop	ds
 
@@ -862,12 +860,10 @@ copy_to_zero_sel	proc	C	near
 		push	ecx
 		shr	ecx, 2
 		cld
-		rep
-		  movsd
+		rep movsd
 		pop	ecx
 		and	ecx, 3
-		rep
-		  movsb
+		rep movsb
 
 		pop	es
 		pop	edi
