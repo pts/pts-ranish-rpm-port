@@ -4,7 +4,7 @@
 #include "ext32.h"
 #include "part_vtc.h"
 #include "part_msh.h"
-#include "COMMON.H"
+#include "common.h"
 
 #ifndef _SIZE_T
 #define _SIZE_T

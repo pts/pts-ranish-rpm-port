@@ -1,9 +1,9 @@
 #define   PART_C
 #include "part.h"
 
-#include "GUI.H"
-#include "CMOS.H"
-#include "MBR.H"
+#include "gui.h"
+#include "cmos.h"
+#include "mbr.h"
 
 #ifndef DISK_SIM
 void ask_and_install_to_floppy(void)

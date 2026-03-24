@@ -2,7 +2,7 @@
 #define _CMOS_H_
 
 #include "part.h"
-#include "COMMON.H"
+#include "common.h"
 
 namespace CMOS
 {

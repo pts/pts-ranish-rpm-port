@@ -1,7 +1,7 @@
 #define PART_CMD_CPP
 #include "part.h"
-#include "MBR.H"
-#include "CMOS.H"
+#include "mbr.h"
+#include "cmos.h"
 
 //#define SCAN_OPT
 

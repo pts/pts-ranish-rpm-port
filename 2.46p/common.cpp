@@ -1,4 +1,4 @@
-#include "COMMON.H"
+#include "common.h"
 
 char Common::Bin2BCD(char bin)
 {

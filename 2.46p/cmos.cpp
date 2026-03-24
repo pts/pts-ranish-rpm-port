@@ -1,5 +1,5 @@
-#include "CMOS.H"
-#include "MBR.H"
+#include "cmos.h"
+#include "mbr.h"
 
 void CMOS::PatchCMOSTimeDate(void* cmosData, const RTCTime& time)
 {

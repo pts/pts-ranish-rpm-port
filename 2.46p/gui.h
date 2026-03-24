@@ -1,8 +1,8 @@
 #ifndef _GUI_H
 #define _GUI_H_
 
-#include "PART.H"
-#include "CMOS.H"
+#include "part.h"
+#include "cmos.h"
 
 namespace GUI
 {
