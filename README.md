@@ -1,4 +1,4 @@
-# source port of Ranish Partition Manager (RPM) 2.44 and 2.46 to Linux host
+# pts-ranish-rpm-port: source port of Ranish Partition Manager (RPM) 2.44 and 2.46 to modern build hosts
 
 pts-ranish-rpm-port is a source of Ranish Partition Manager (RPM) 2.44 and
 2.46 to Linux i386 and Linux amd64 host (and Docker), so that it can be
