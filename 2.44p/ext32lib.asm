@@ -53,27 +53,31 @@ _DATA		ends
 _TEXT 		segment			; 32-bit protected mode code
 ;----------------------------------------------------------------------
 
-printf		proc	C	near
+printf		proc	near
+		enter	0, 0
+		;arg	@@fmt: dword   ; `arg' and `local' not supported by WASM.
+		@@fmt equ dword ptr [ebp+8]
 
-		arg	@@fmt: dword
-
-		lea	eax, @@fmt
+		lea	eax, @@fmt  ; [ebp+8]. The `enter' instruction is needed above to set up EBP.
 		add	eax, 4
 		push	eax
 		push	@@fmt
 		push	1  ;stdout
 		call	vfdprintf
 		add	esp, 12
-		
+
+		leave
 		ret
 
 printf		endp
 
 ;----------------------------------------------------------------------
 
-fdprintf	proc	C	near
-
-		arg	@@fd: dword, @@fmt: dword
+fdprintf	proc	near
+		enter	0, 0
+		;arg	@@fd: dword, @@fmt: dword
+		@@fd equ dword ptr [ebp+8]
+		@@fmt equ dword ptr [ebp+0ch]
 
 		lea	eax, @@fmt
 		add	eax, 4
@@ -83,15 +87,18 @@ fdprintf	proc	C	near
 		call	vfdprintf
 		add	esp, 12
 		
+		leave
 		ret
 
 fdprintf	endp
 
 ;----------------------------------------------------------------------
 
-sprintf		proc	C	near
-
-		arg	@@buf: dword, @@fmt: dword
+sprintf		proc	near
+		enter	0, 0
+		;arg	@@buf: dword, @@fmt: dword
+		@@buf equ dword ptr [ebp+8]
+		@@fmt equ dword ptr [ebp+0ch]
 
 		lea	eax, @@fmt
 		add	eax, 4
@@ -101,15 +108,20 @@ sprintf		proc	C	near
 		call	vsprintf
 		add	esp, 12
 		
+		leave
 		ret
 
 sprintf		endp
 
 ;----------------------------------------------------------------------
 
-cprintf		proc	C	near
-
-		arg	@@attr: dword, @@x:dword, @@y:dword, @@fmt: dword
+cprintf		proc	near
+		enter	0, 0
+		;arg	@@attr: dword, @@x:dword, @@y:dword, @@fmt: dword
+		@@attr equ dword ptr [ebp+8]
+		@@x equ dword ptr [ebp+0ch]
+		@@y equ dword ptr [ebp+010h]
+		@@fmt equ dword ptr [ebp+014h]
 
 		lea	eax, @@fmt
 		add	eax, 4
@@ -121,15 +133,19 @@ cprintf		proc	C	near
 		call	vcprintf
 		add	esp, 20
 		
+		leave
 		ret
 
 cprintf		endp
 
 ;----------------------------------------------------------------------
 
-vfdprintf	proc	C	near
-
-		arg	@@fd: dword, @@fmt: dword, @@list: dword
+vfdprintf	proc	near
+		enter	0, 0
+		;arg	@@fd: dword, @@fmt: dword, @@list: dword
+		@@fd equ dword ptr [ebp+8]
+		@@fmt equ dword ptr [ebp+0ch]
+		@@list equ dword ptr [ebp+010h]
 
 		push	ebx
 		push	esi
@@ -154,16 +170,21 @@ vfdprintf	proc	C	near
 		pop	esi
 		pop	ebx
 
+		leave
 		ret
 
 vfdprintf	endp
 
 ;----------------------------------------------------------------------
 
-vcprintf	proc	C	near
-
-		arg	@@attr: dword, @@x:dword, @@y:dword, \
-		                       @@fmt: dword, @@list: dword
+vcprintf	proc	near
+		enter	0, 0
+		;arg	@@attr: dword, @@x:dword, @@y:dword, @@fmt: dword, @@list: dword
+		@@attr equ dword ptr [ebp+8]
+		@@x equ dword ptr [ebp+0ch]
+		@@y equ dword ptr [ebp+010h]
+		@@fmt equ dword ptr [ebp+014h]
+		@@list equ dword ptr [ebp+018h]
 		push	ebx
 		push	esi
 		push	edi
@@ -188,6 +209,7 @@ vcprintf	proc	C	near
 		pop	esi
 		pop	ebx
 
+		leave
 		ret
 
 vcprintf	endp
@@ -203,10 +225,15 @@ SPACE_PRECEDE	EQU	16
 COMA_SEPARATE	EQU	32
 
 
-vsprintf	proc	C	near
-
-		arg	@@buf: dword, @@fmt: dword, @@list: dword
-		local	@@flags: dword, @@width: dword
+vsprintf	proc	near
+		enter	8, 0
+		;arg	@@buf: dword, @@fmt: dword, @@list: dword
+		;local	@@flags: dword, @@width: dword
+		@@buf equ dword ptr [ebp+8]
+		@@fmt equ dword ptr [ebp+0ch]
+		@@list equ dword ptr [ebp+010h]
+		@@flags equ dword ptr [ebp-4]
+		@@width equ dword ptr [ebp-8]
 		
 		push	ebx
 		push	esi
@@ -328,6 +355,7 @@ vsprintf	proc	C	near
 		pop	esi
 		pop	ebx
 		
+		leave
 		ret
 
 
@@ -532,9 +560,12 @@ vsprintf	endp
 
 ;----------------------------------------------------------------------
 
-memset		proc	C	near
-
-		arg	@@s: dword, @@c: dword, @@n: dword
+memset		proc	near
+		enter	0, 0
+		;arg	@@s: dword, @@c: dword, @@n: dword
+		@@s equ dword ptr [ebp+8]
+		@@c equ dword ptr [ebp+0ch]
+		@@n equ dword ptr [ebp+010h]
 		
 		push	esi
 		push	edi
@@ -559,15 +590,19 @@ memset		proc	C	near
 		pop	edi
 		pop	esi
 		
+		leave
 		ret
 		
 memset		endp
 
 ;----------------------------------------------------------------------
 
-memmove		proc	C	near
-
-		arg	@@dst: dword, @@src: dword, @@n: dword
+memmove		proc	near
+		enter	0, 0
+		;arg	@@dst: dword, @@src: dword, @@n: dword
+		@@dst equ dword ptr [ebp+8]
+		@@src equ dword ptr [ebp+0ch]
+		@@n equ dword ptr [ebp+010h]
 		
 		push	esi
 		push	edi
@@ -600,22 +635,26 @@ memmove		proc	C	near
 		pop	ecx
 		and	ecx, 3
 		rep movsb
-@@end:
+
 		cld
 		pop	eax	; returning destination address
 
 		pop	edi
 		pop	esi
 		
+		leave
 		ret
 		
 memmove		endp
 
 ;----------------------------------------------------------------------
 
-memcmp		proc	C	near
-
-		arg	@@s1: dword, @@s2: dword, @@n: dword
+memcmp		proc	near
+		enter	0, 0
+		;arg	@@s1: dword, @@s2: dword, @@n: dword
+		@@s1 equ dword ptr [ebp+8]
+		@@s2 equ dword ptr [ebp+0ch]
+		@@n equ dword ptr [ebp+010h]
 		
 		push	esi
 		push	edi
@@ -637,15 +676,17 @@ memcmp		proc	C	near
 		pop	edi
 		pop	esi
 		
+		leave
 		ret
 		
 memcmp		endp
 
 ;----------------------------------------------------------------------
 
-strlen		proc	C	near
-
-		arg	@@s: dword
+strlen		proc	near
+		enter	0, 0
+		;arg	@@s: dword
+		@@s equ dword ptr [ebp+8]
 		
 		push	esi
 		push	edi
@@ -663,15 +704,18 @@ strlen		proc	C	near
 		pop	edi
 		pop	esi
 		
+		leave
 		ret
 		
 strlen		endp
 		
 ;----------------------------------------------------------------------
 
-strcmp		proc	C	near
-
-		arg	@@s1: dword, @@s2: dword
+strcmp		proc	near
+		enter	0, 0
+		;arg	@@s1: dword, @@s2: dword
+		@@s1 equ dword ptr [ebp+8]
+		@@s2 equ dword ptr [ebp+0ch]
 		
 		push	esi
 		push	edi
@@ -699,15 +743,19 @@ strcmp		proc	C	near
 		pop	edi
 		pop	esi
 		
+		leave
 		ret
 		
 strcmp		endp
 
 ;----------------------------------------------------------------------
 
-strncmp		proc	C	near
-
-		arg	@@s1: dword, @@s2: dword, @@n: dword
+strncmp		proc	near
+		enter	0, 0
+		;arg	@@s1: dword, @@s2: dword, @@n: dword
+		@@s1 equ dword ptr [ebp+8]
+		@@s2 equ dword ptr [ebp+0ch]
+		@@n equ dword ptr [ebp+010h]
 		
 		push	esi
 		push	edi
@@ -736,15 +784,18 @@ strncmp		proc	C	near
 		pop	edi
 		pop	esi
 		
+		leave
 		ret
 		
 strncmp		endp
 
 ;----------------------------------------------------------------------
 
-strcmpi		proc	C	near
-
-		arg	@@s1: dword, @@s2: dword
+strcmpi		proc	near
+		enter	0, 0
+		;arg	@@s1: dword, @@s2: dword
+		@@s1 equ dword ptr [ebp+8]
+		@@s2 equ dword ptr [ebp+0ch]
 		
 		push	esi
 		push	edi
@@ -786,15 +837,19 @@ strcmpi		proc	C	near
 		pop	edi
 		pop	esi
 		
+		leave
 		ret
 		
 strcmpi		endp
 
 ;----------------------------------------------------------------------
 
-strncmpi	proc	C	near
-
-		arg	@@s1: dword, @@s2: dword, @@n: dword
+strncmpi	proc	near
+		enter	0, 0
+		;arg	@@s1: dword, @@s2: dword, @@n: dword
+		@@s1 equ dword ptr [ebp+8]
+		@@s2 equ dword ptr [ebp+0ch]
+		@@n equ dword ptr [ebp+010h]
 		
 		push	esi
 		push	edi
@@ -838,15 +893,18 @@ strncmpi	proc	C	near
 		pop	edi
 		pop	esi
 
+		leave
 		ret
 		
 strncmpi	endp
 
 ;----------------------------------------------------------------------
 
-strcpy		proc	C	near
-
-		arg	@@s1: dword, @@s2: dword
+strcpy		proc	near
+		enter	0, 0
+		;arg	@@s1: dword, @@s2: dword
+		@@s1 equ dword ptr [ebp+8]
+		@@s2 equ dword ptr [ebp+0ch]
 		
 		push	esi
 		push	edi
@@ -867,15 +925,19 @@ strcpy		proc	C	near
 		pop	edi
 		pop	esi
 		
+		leave
 		ret
 		
 strcpy		endp
 
 ;----------------------------------------------------------------------
 
-strncpy		proc	C	near
-
-		arg	@@s1: dword, @@s2: dword, @@n: dword
+strncpy		proc	near
+		enter	0, 0
+		;arg	@@s1: dword, @@s2: dword, @@n: dword
+		@@s1 equ dword ptr [ebp+8]
+		@@s2 equ dword ptr [ebp+0ch]
+		@@n equ dword ptr [ebp+010h]
 		
 		push	esi
 		push	edi
@@ -905,6 +967,7 @@ strncpy		proc	C	near
 		pop	edi
 		pop	esi
 		
+		leave
 		ret
 		
 strncpy		endp

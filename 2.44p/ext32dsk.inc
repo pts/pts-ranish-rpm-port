@@ -43,10 +43,13 @@ ends
 _TEXT 		segment			; 32-bit protected mode code
 ;----------------------------------------------------------------------
 
-hard_disk_get_info	proc	C	near
-
-		arg	@@hd: dword, @@disk_info: dword
-		local	@@num_disks: dword
+hard_disk_get_info	proc	near
+		enter	4, 0
+		;arg	@@hd: dword, @@disk_info: dword
+		;local	@@num_disks: dword
+		@@hd equ dword ptr [ebp+8]
+		@@disk_info equ dword ptr [ebp+0ch]
+		@@num_disks equ dword ptr [ebp-4]
 
 		push	ebx
 		push	esi
@@ -171,7 +174,9 @@ COMMENT %
 		pop	esi
 		pop	ebx
 
+		leave
 		ret
+
 hard_disk_get_info	endp
 
 ;----------------------------------------------------------------------
@@ -238,10 +243,14 @@ disk_operation	endp
 
 ;----------------------------------------------------------------------
 
-hard_disk_read	proc	C	near
+hard_disk_read	proc	near
+		enter	0, 0
+		;arg	@@hd_info: dword, @@rel: dword, @@buf: dword, @@num: dword
+		@@hd_info equ dword ptr [ebp+8]
+		@@rel equ dword ptr [ebp+0Ch]
+		@@buf equ dword ptr [ebp+10h]
+		@@num equ dword ptr [ebp+14h]
 
-		arg	@@hd_info: dword, @@rel: dword, @@buf: dword, \
-							@@num: dword
 		push	ebx
 		push	esi
 		push	edi
@@ -288,16 +297,21 @@ hard_disk_read	proc	C	near
 		pop	esi
 		pop	ebx
 
+		leave
 		ret
 
 hard_disk_read	endp
 
 ;----------------------------------------------------------------------
 
-hard_disk_write	proc	C	near
+hard_disk_write	proc	near
+		enter	0, 0
+		;arg	@@hd_info: dword, @@rel: dword, @@buf: dword, @@num: dword
+		@@hd_info equ dword ptr [ebp+8]
+		@@rel equ dword ptr [ebp+0Ch]
+		@@buf equ dword ptr [ebp+10h]
+		@@num equ dword ptr [ebp+14h]
 
-		arg	@@hd_info: dword, @@rel: dword, @@buf: dword, \
-							@@num: dword
 		push	ebx
 		push	esi
 		push	edi
@@ -343,15 +357,20 @@ hard_disk_write	proc	C	near
 		pop	esi
 		pop	ebx
 
+		leave
 		ret
 
 hard_disk_write	endp
 
 ;----------------------------------------------------------------------
 
-hard_disk_clear	proc	C	near
+hard_disk_clear	proc	near
+		enter	0, 0
+		;arg	@@hd_info: dword, @@rel: dword, @@num: dword
+		@@hd_info equ dword ptr [ebp+8]
+		@@rel equ dword ptr [ebp+0Ch]
+		@@num equ dword ptr [ebp+10h]
 
-		arg	@@hd_info: dword, @@rel: dword, @@num: dword
 		push	ebx
 		push	esi
 		push	edi
@@ -398,16 +417,21 @@ hard_disk_clear	proc	C	near
 		pop	esi
 		pop	ebx
 
+		leave
 		ret
 
 hard_disk_clear	endp
 
 ;----------------------------------------------------------------------
 
-hard_disk_verify	proc	C	near
-
-		arg	@@hd_info: dword, @@rel: dword, @@num: dword
-		local	@@num_done
+hard_disk_verify	proc	near
+		enter	4, 0
+		;arg	@@hd_info: dword, @@rel: dword, @@num: dword
+		;local	@@num_done
+		@@hd_info equ dword ptr [ebp+8]
+		@@rel equ dword ptr [ebp+0ch]
+		@@num equ dword ptr [ebp+10h]
+		@@num_done equ dword ptr [ebp-4]
 
 		push	ebx
 		push	esi
@@ -450,6 +474,7 @@ hard_disk_verify	proc	C	near
 		pop	esi
 		pop	ebx
 
+		leave
 		ret
 
 hard_disk_verify	endp
@@ -534,10 +559,14 @@ floppy_operation	endp
 
 ;----------------------------------------------------------------------
 
-floppy_disk_read	proc	C	near
+floppy_disk_read	proc	near
+		enter	0, 0
+		;arg	@@fd_num: dword, @@rel: dword, @@buf: dword, @@num: dword
+		@@fd_num equ dword ptr [ebp+8]
+		@@rel equ dword ptr [ebp+0Ch]
+		@@buf equ dword ptr [ebp+10h]
+		@@num equ dword ptr [ebp+14h]
 
-		arg	@@fd_num: dword, @@rel: dword, @@buf: dword, \
-						       @@num: dword
 		push	ebx
 		push	esi
 		push	edi
@@ -576,16 +605,21 @@ floppy_disk_read	proc	C	near
 		pop	esi
 		pop	ebx
 
+		leave
 		ret
 
 floppy_disk_read	endp
 
 ;----------------------------------------------------------------------
 
-floppy_disk_write	proc	C	near
+floppy_disk_write	proc	near
+		enter	0, 0
+		;arg	@@fd_num: dword, @@rel: dword, @@buf: dword, @@num: dword
+		@@fd_num equ dword ptr [ebp+8]
+		@@rel equ dword ptr [ebp+0Ch]
+		@@buf equ dword ptr [ebp+10h]
+		@@num equ dword ptr [ebp+14h]
 
-		arg	@@fd_num: dword, @@rel: dword, @@buf: dword, \
-						       @@num: dword
 		push	ebx
 		push	esi
 		push	edi
@@ -626,6 +660,7 @@ floppy_disk_write	proc	C	near
 		pop	esi
 		pop	ebx
 
+		leave
 		ret
 
 floppy_disk_write	endp

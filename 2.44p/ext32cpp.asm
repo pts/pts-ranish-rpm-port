@@ -31,7 +31,7 @@ _DATA		ends
 _TEXT 		segment			; 32-bit protected mode code
 ;----------------------------------------------------------------------
 
-_pure_error_	proc	C	near
+_pure_error_	proc	near
 
 		push	offset perr
 		push	2  ; stderr
@@ -53,10 +53,8 @@ public __setargv__
 __setargv__	proc	near  ; Needed by WLINK. Not needed by TLINK.
 __setargv__	endp
 
-_ftol		proc	C	near
-
+_ftol		proc	near  ; !! Remove unused.
 		ret
-		
 _ftol		endp
 
 ;----------------------------------------------------------------------
