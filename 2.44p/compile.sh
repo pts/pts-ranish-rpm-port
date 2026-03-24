@@ -4,8 +4,13 @@ test "$ZSH_VERSION" && set -y 2>/dev/null  # SH_WORD_SPLIT for zsh(1). It's an i
 set -ex
 test "$0" = "${0%/*}" || cd "${0%/*}"
 
-#bcc32exe=tools/bcc3250.exe  # Borland C++ 5.0 for Win32 Copyright (c) 1993, 1996 Borland International -- not available for download
-bcc32exe=tools/bcc3252.exe  # Borland C++ 5.2 for Win32 Copyright (c) 1993, 1997 Borland International
+# !! Use earlier wasm and wlink.
+# !! Remove unused ftol from ext32cpp.asm
+# !! Also do all '!!' in *.c, *.cpp, *.asm.
+
+bcc32=tools/bcc32-5.5.1  # Borland C++ 5.5.1 for Win32 Copyright (c) 1993, 2000 Borland
+wasm=tools/wasm-ow2023-03-04  # Open Watcom Assembler Version 2.0 beta Mar  4 2023 00:50:30 (32-bit)  # !! Use.
+wlink=tools/wlink-ow2023-03-04.upx  # Open Watcom Linker Version 2.0 beta Mar  4 2023 00:51:12 (32-bit)  # !! Use.
 tasm30exe=tools/tasm30.exe  # Turbo Assembler  Version 3.0  Copyright (c) 1988, 1991 Borland International
 #tlink4exe=tools/tlink40.exe  # Turbo Link  Version 4.0 Copyright (c) 1991 Borland International -- still runs on DOS 8086 (kvikdos and emu2, no need for DOSBox), bundled with Borland C++ 2.0
 tlink4exe=tools/tlink401.exe  # Turbo Link  Version 4.01 Copyright (c) 1991 Borland International -- still runs on DOS 8086 (kvikdos and emu2, no need for DOSBox)
@@ -13,14 +18,6 @@ kvikdos=tools/kvikdos-v1
 emu2=tools/emu2-lc-2021.01.upx
 perl=tools/miniperl-5.004.04
 
-wine=
-! wine cmd /c exit >/dev/null 2>&1 || wine=wine
-
-if ! test -f "$bcc32exe"; then  # Borland C++ 5.02 (== 5.2) C compiler.
-  rm -f bcc3252.exe.tmp
-  wget -nv -O bcc3252.exe.tmp https://archive.org/download/borland-c5/BorlandC.ISO/BC5%2FBIN%2FBCC32.EXE
-  mv bcc3252.exe.tmp "$bcc32exe"
-fi
 if ! test -f "$tasm30exe"; then  # Turbo Assembler 3.0.
   rm -f tasm.zip.tmp TASM.EXE
   wget -nv -O tasm.zip.tmp https://web.archive.org/web/20140720075445id/https://vaibhavweb.tripod.com/others/tasm.zip
@@ -39,6 +36,7 @@ fi
 EXT_OBJ='ext32.obj ext32cpp.obj ext32lib.obj ext32mem.obj'
 PART_OBJ='ipl.obj boot_f1x.obj bmboot.obj part.obj part_aux.obj part_bmg.obj part_cmd.obj part_dsk.obj part_fat.obj part_gui.obj part_msh.obj part_tab.obj part_vtc.obj part_wiz.obj'  # part_zip.obj
 
+
 # Not reliable, still can't run taasm31.exe on Ubuntu 14.04: if "$kvikdos" --kvm-check >/dev/null 2>&1; then kvikdosemu="$kvikdos"
 if "$kvikdos" "$tasm30exe" >/dev/null 2>&1; then kvikdosemu="$kvikdos"  # kvikdos is faster than emu2, but kvikdos needs a working KVM on Linux i386 or amd64.
 else kvikdosemu="$emu2"
@@ -49,21 +47,33 @@ for f in bmboot.asm boot_f1x.asm ext32.asm ext32cpp.asm ext32lib.asm ext32mem.as
 done
 
 for f in part_msh.c part.cpp part_aux.cpp part_bmg.cpp part_cmd.cpp part_dsk.cpp part_fat.cpp part_gui.cpp part_tab.cpp part_vtc.cpp part_wiz.cpp; do
-  if test "$wine"; then
-    # -q: quiet: display fewer messages on stderr (not supported by BCC 5.2)
-    # -d: merge duplicate strings
-    # -O: Optinuze jumps.
-    # -02 : Generate fastest possible code.
-    # -S: create .asm (rather than .obj) output
-    # -u-: don't prepend underscore to global variable names
-    # -x-: disable C++ exceptions
-    "$wine" "$bcc32exe" -I. -d -O -O2 -S -u- -x- -o"${f%.*}.asx" "$f"
-  else
-    test -f "${f%.*}.asx"  # Must be precompiled elsewhere.
-  fi
-  "$perl" -pi -e 's@^[ \t]*model[ \t]+flat\r?\n@model small\r\n@' "${f%.*}.asx"
+  # -q: quiet: display fewer messages on stderr, e.g. omit the logo (but, unfortunately still prints the source filename)
+  # -d: merge duplicate strings (it makes a difference)
+  # -O1: enable optimization for code size (implies: -O, -Ob, -Oe, -Og, -Oi, -Ol, -Om, -Op, -Ot, -Ov, -k-, -Oc, -Z)
+  # -Z: enable register variable optimization (implied by -O1)
+  # -k-: don't add standard stack frame (`mov ebp, esp') if not needed (implied by -O1)
+  # -S: create .asm (rather than .obj) output
+  # -u-: don't prepend underscore to global variable names
+  # -x-: disable C++ exceptions
+  # -RT-: disable C++ run-time type information (RTTI)
+  # -N-: don't check stack overflow (enabled by default)
+  # -v-: disable source-level debugging (enabled by default)
+  # -f-: no floating point (it doesn't make a difference)
+  # The original command-line flags for BCC 5.02 (5.2) bcc32.exe were: -O -O2
+  "$bcc32" -q -d -O1 -S -u- -x- -RT- -o"${f%.*}.asx" "$f"
+  "$perl" -we 'use integer; use strict; my $seg = ""; my $has = 0;
+      # Without `.model small`, references to `extrn` symbols would be based on _DATA instead of DGROUP, which would create incorrect offsets (since DGROUP starts with _DATA16X).
+      # Without the `_DATA segment` around `extrn` declarations (still with `.model small`), TASM 3.0--3.2 generate `[word myvar]` (bad) instead of `[dword myvar]`. WASM generates `[dword myvar]`.
+      while (<STDIN>) {
+        if (s@^[ \t]*model[ \t]+flat\r?\n@.model small\r\n@) {}
+        elsif (m@^(\S+)[ \t]+segment[ \t]+virtual\r?$@) { $seg = $1; $_ = "" }
+        elsif (m@^(\S+)[ \t]ends\r?$@ and $1 eq $seg) { $_ = $has ? "\@$seg equ $seg\r\npublic $seg\r\n" : ""; $seg = ""; $has = 0 }
+        elsif (m@^\x40(\S+)[ \t]+(proc|endp|label)\b@ and $1 eq $seg) { s@^\x40@@; $has = 1 }
+        elsif (s@^([ \t]*extrn[ \t]+\x40*([^:]+)(:near)?.*\n)@ defined($3) ? "_TEXT segment\n${1}_TEXT ends\n" : "_DATA segment\n${1}_DATA ends\n" @e) {}
+        print
+      }' <"${f%.*}.asx" >"${f%.*}.asy"
   # TASM flag /mv255 can't make public symbols longer than 63 bytes, e.g. it truncates @CMOS@RTCTime@$bctr$q19CMOS@RTCTime@Format22CMOS@RTCTime@HourRangeccccccccc to @CMOS@RTCTime@$bctr$q19CMOS@RTCTime@Format22CMOS@RTCTime@HourRa . WASM doesn't truncate.
-  "$kvikdosemu" "$tasm30exe" /t /q /ml /m3 "${f%.*}.asx"  # No size change, but some code or data parts have been reordered. 
+  "$kvikdosemu" "$tasm30exe" /t /q /ml /m3 "${f%.*}.asy"
 done
 
 echo "${EXT_OBJ} ${PART_OBJ}" >part.lnk
@@ -87,7 +97,6 @@ echo "${EXT_OBJ} ${PART_OBJ}" >part.lnk
       my $filler32 = 0x726a;  # TLINK 4.0--7.1.30.1 emits the same.
       substr($_, 2, 0x20) = pack("v16", $lastsize, $nblocks, $nreloc, $hdrsize, $minalloc, $maxalloc, $ss, $sp, $checksum, $ip, $cs, $relocpos, $noverlay, $filler28, $filler30, $filler32);
     }' part.exe
-# This achieves the full reproduction of part.exe in Radish Partition Manager 2.44.
-cmp part.exe.orig part.exe
+cmp part.exe.good part.exe
 
 : "$0" OK.
