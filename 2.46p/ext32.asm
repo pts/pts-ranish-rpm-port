@@ -652,6 +652,9 @@ include		ext32a20.inc	; A20 line enabling/disabling
 include		ext32raw.inc	; RAW protected-mode initialization 
 include		ext32xms.inc	; XMS protected-mode initialization 
 include		ext32dpm.inc	; DPMI protected-mode initialization 
+
+assume GS:SGROUP  ; Needed by WASM. TASM autodetects it.
+
 ;----------------------------------------------------------------------
 _TEXT16		segment		; 16-bit protected mode code 
 ;----------------------------------------------------------------------

@@ -79,7 +79,8 @@ RESERVED	DB	64 Dup(0)
 		int	10h
 		int	19h
 		;
-PRINT		PROC	NEAR
+PRINT:
+;PRINT		PROC	NEAR  ; In WASM, this would add the symbol to the .obj file.
 
 		mov	ah, 0Eh
 		mov	bx, 0007h
@@ -92,10 +93,11 @@ PRINT		PROC	NEAR
 @@pr2:
 		ret
 		
-PRINT		ENDP
+;PRINT		ENDP
 		;
 		;
-READ_N_SECT	PROC	NEAR
+READ_N_SECT:
+;READ_N_SECT	PROC	NEAR  ; In WASM, this would add the symbol to the .obj file.
 		;
 		;	Arguments: 
 		;	  dl - disk number
@@ -203,7 +205,7 @@ DISK		EQU	 byte ptr [bp+26]
 
 		ret
 
-READ_N_SECT	ENDP
+;READ_N_SECT	ENDP
 		;
 		;
 		;

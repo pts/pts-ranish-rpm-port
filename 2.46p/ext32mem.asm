@@ -1,5 +1,5 @@
 .386p
-	model small
+DGROUP	group	_BSS,_DATA
 	ifndef	??version
 	?debug	macro
 	endm
@@ -12,12 +12,12 @@ _DATA	segment dword public use32 'DATA'
 _DATA	ends
 _BSS	segment dword public use32 'BSS'
 _BSS	ends
-DGROUP	group	_BSS,_DATA
 _BSS	segment dword public use32 'BSS'
 	align	4
 mem_list	label	dword
 	db	4	dup(?)
 _BSS	ends
+.MODEL SMALL
 _TEXT	segment dword public use32 'CODE'
 	align	4
 @mem_lib_init$qpcl	proc	near

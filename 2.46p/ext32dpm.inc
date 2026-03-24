@@ -20,7 +20,7 @@ reg_ip		dw	?
 reg_cs		dw	?
 reg_sp		dw	?
 reg_ss		dw	?
-		ends
+registers	ends
 
 DPMI_mem_info	struc
 largest_block	dd	?	; largest available block in bytes
@@ -33,7 +33,7 @@ total_phy_pg	dd	?	; total physical pages
 free_linear_pg	dd	?	; free linear address space in pages
 swap_size_pg	dd	?	; size of paging file/partition in pages
 dpmi_mi_resrvd	db  12 Dup(?) 	; reserved
-		ends
+DPMI_mem_info	ends
 
 ;----------------------------------------------------------------------
 _TEXT16		segment		; 16-bit code

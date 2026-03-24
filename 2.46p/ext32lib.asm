@@ -2,8 +2,9 @@
 ; ext32lib.asm - standard library functions
 ;
 .386p
-MODEL SMALL
+IFDEF ??version  ; TASM.
 LOCALS
+ENDIF
 
 DGROUP	GROUP _DATA, _BSS
 
@@ -13,6 +14,7 @@ _DATA	segment dword public use32 'DATA'
 _DATA	ends
 _BSS	segment dword public use32 'BSS'
 _BSS	ends
+.MODEL SMALL
 
 FPRINTF_BUF_SIZE	EQU	4096
 

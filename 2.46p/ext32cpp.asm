@@ -2,20 +2,22 @@
 ; ext32cpp.asm - C++ support functions
 ;
 .386p
-MODEL SMALL
+.MODEL SMALL
+IFDEF ??version  ; TASM.
 LOCALS
+ENDIF
 
 DGROUP	GROUP _DATA, _BSS
 
 _TEXT	segment dword public use32 'CODE'
+extrn	fdprintf:near
+extrn	exit:near
 _TEXT	ends
 _DATA	segment dword public use32 'DATA'
 _DATA	ends
 _BSS	segment dword public use32 'BSS'
 _BSS	ends
 
-extrn	fdprintf: near
-extrn	exit: near
 
 public	_pure_error_
 public  _ftol
