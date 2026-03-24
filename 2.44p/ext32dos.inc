@@ -187,12 +187,10 @@ read		proc	C	near
 		push	ecx
 		shr	ecx, 2
 		cld
-		rep
-		  movsd
+		rep movsd
 		pop	ecx
 		and	ecx, 3
-		rep
-		  movsb
+		rep movsb
 		pop	ds
 		mov	@@buf, edi
 	
@@ -244,12 +242,10 @@ write		proc	C	near
 		push	ecx
 		shr	ecx, 2
 		cld
-		rep
-		  movsd
+		rep movsd
 		pop	ecx
 		and	ecx, 3
-		rep
-		  movsb
+		rep movsb
 		pop	es
 		mov	@@buf, esi
 		pop	ecx

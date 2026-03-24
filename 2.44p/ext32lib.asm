@@ -521,11 +521,9 @@ vsprintf	proc	C	near
 		mov	ecx, @@width
 		sub	ecx, edx
 		mov	al, ' '
-		rep
-		  stosb
+		rep stosb
 		mov	ecx, edx
-		rep
-		  movsb
+		rep movsb
 		pop	esi
 		jmp	@@load_next_char
 		
@@ -552,12 +550,10 @@ memset		proc	C	near
 		push	ecx
 		shr	ecx, 2
 		cld
-		rep
-		  stosd
+		rep stosd
 		pop	ecx
 		and	ecx, 3
-		rep
-		  stosb
+		rep stosb
 		pop	eax	; returning destination address
 
 		pop	edi
@@ -592,8 +588,7 @@ memmove		proc	C	near
 		std
 		push	ecx
 		and	ecx, 3
-		rep
-		  movsb
+		rep movsb
 		pop	ecx
 		and	cl, 0FCh
 		sub	esi, 3
@@ -601,12 +596,10 @@ memmove		proc	C	near
 @@copy:
 		push	ecx
 		shr	ecx, 2
-		rep
-		  movsd
+		rep movsd
 		pop	ecx
 		and	ecx, 3
-		rep
-		  movsb
+		rep movsb
 @@end:
 		cld
 		pop	eax	; returning destination address
@@ -633,8 +626,7 @@ memcmp		proc	C	near
 		mov	esi, @@s1
 		mov	edi, @@s2
 
-		rep
-		  cmpsb
+		repe cmpsb
 		jz	@@end
 		dec	esi
 		dec	edi
@@ -663,8 +655,7 @@ strlen		proc	C	near
 		xor	ecx, ecx
 		dec	ecx
 		mov	edi, @@s
-		repne
-		  scasb
+		repne scasb
 		mov	eax, edi
 		dec	eax
 		sub	eax, @@s

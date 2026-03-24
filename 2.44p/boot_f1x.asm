@@ -101,7 +101,7 @@ BOOT_FAT_1X	PROC	NEAR
 		jnz	@@dont_check_name ; -> jnz  @@prev_name
 @@dont_check_keys:
 		mov	cx, 0Bh
-		repe	cmpsb
+		repe cmpsb
 @@dont_check_name:
 		popa
 		jnz	@@prev_name	; name not matched

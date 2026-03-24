@@ -269,8 +269,7 @@ hard_disk_read	proc	C	near
 		push	ds
 		mov	ds, buffer_sel
 		cld
-		rep
-		  movsd
+		rep movsd
 		pop	ds
 		mov	@@buf, edi	; remember next position
 		pop	ecx
@@ -316,8 +315,7 @@ hard_disk_write	proc	C	near
 		push	es
 		mov	es, buffer_sel
 		cld
-		rep
-		  movsd
+		rep movsd
 		pop	es
 		mov	@@buf, esi	; remember next position
 		pop	ecx		; number of sectors to write
@@ -369,8 +367,7 @@ hard_disk_clear	proc	C	near
 		push	es
 		mov	es, buffer_sel
 		cld
-		rep
-		  stosd
+		rep stosd
 		pop	es
 @@clear_more:
 		mov	ecx, @@num
@@ -561,8 +558,7 @@ floppy_disk_read	proc	C	near
 		xor	esi, esi	; beginning of the I/O buffer
 		mov	edi, @@buf	; destination in _DATA segment
 		cld
-		rep
-		  movsd
+		rep movsd
 		mov	@@buf, edi	; remember next position
 		pop	ds
 
@@ -605,8 +601,7 @@ floppy_disk_write	proc	C	near
 		mov	esi, @@buf	; starting location in _DATA segment
 		xor	edi, edi	; beginning of the I/O buffer
 		cld
-		rep
-		  movsd
+		rep movsd
 		mov	@@buf, esi	; remember next position
 		pop	es
 		pop	ecx

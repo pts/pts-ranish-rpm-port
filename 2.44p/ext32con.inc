@@ -295,8 +295,7 @@ save_window	proc	C 	near
 @@next_row:
 		push	ecx
 		mov	ecx, @@w
-		rep
-		  movsw
+		rep movsw
 		add	esi, 160	; Advance to the next row
 		sub	esi, @@w
 		sub	esi, @@w
@@ -336,8 +335,7 @@ load_window	proc	C 	near
 @@next_row:
 		push	ecx
 		mov	ecx, @@w
-		rep
-		  movsw
+		rep movsw
 		add	edi, 160	; Advance to the next row
 		sub	edi, @@w
 		sub	edi, @@w
@@ -379,8 +377,7 @@ clear_window	proc	C 	near
 @@next_row:
 		push	ecx
 		mov	ecx, @@w
-		rep
-		  stosw
+		rep stosw
 		add	edi, 160	; Advance to the next row
 		sub	edi, @@w
 		sub	edi, @@w
@@ -423,8 +420,7 @@ border_window	proc	C 	near	; Min window w=3, h=1
 		mov	ecx, @@w
 		sub	ecx, 2
 		lodsb			; Upper row - middle char
-		rep
-		  stosw
+		rep stosw
 		lodsb			; Upper row - right corner
 		stosw
 
@@ -445,8 +441,7 @@ border_window	proc	C 	near	; Min window w=3, h=1
 		mov	ecx, @@w
 		sub	ecx, 2
 		lodsb			; Filling char
-		rep
-		  stosw
+		rep stosw
 		lodsb			; Right side
 		stosw
 		add	edi, 160	; Advance to the next row
@@ -464,8 +459,7 @@ border_window	proc	C 	near	; Min window w=3, h=1
 		mov	ecx, @@w
 		sub	ecx, 2
 		lodsb			; Bottom row - middle char
-		rep
-		  stosw
+		rep stosw
 		lodsb			; Bottom row - right corner
 		stosw
 @@end:

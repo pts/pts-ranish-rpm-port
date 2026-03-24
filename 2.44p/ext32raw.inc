@@ -103,8 +103,7 @@ prepare_protected_mode	proc	near
 		mov	di, offset idt + 20h*8
 		mov	cx, (6Fh-20h)*8
 		cld
-		rep
-			stosb
+		rep stosb
 setup_descriptors:
 		;
 		;  Setting up descriptors
@@ -444,7 +443,7 @@ int_00:		rept	8	; Interrupt handlers  0 - 7 (Exceptions)
 		push	cx
 		push	di
 		mov	cx, 58
-		rep	stosw
+		rep stosw
 		pop	di
 		pop	cx
 		add	di, 160
@@ -550,7 +549,7 @@ int_00:		rept	8	; Interrupt handlers  0 - 7 (Exceptions)
 @@print_dots:
 		mov	cl, 8
 		mov	al, '.'
-		rep	stosw
+		rep stosw
 		mov	al, ' '
 		stosw
 @@advance:
