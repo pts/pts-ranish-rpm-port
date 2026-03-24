@@ -2,10 +2,13 @@
 ; ipl.asm - code for the Initial Program Loader that resides in MBR
 ;
 PAGE 255,132
-.MODEL SMALL
-.DATA
+;.MODEL SMALL
+;.DATA
+_DATA16X	segment public use16 'DATA'
+IFDEF ??version  ; TASM.
 LOCALS
-ASSUME	CS:_DATA, DS:_DATA
+ENDIF
+ASSUME	CS:_DATA16X, DS:_DATA16X
 PUBLIC	BM_IPL, STD_IPL, EMP_IPL
 .386
 
@@ -491,6 +494,8 @@ EMP_IPL		PROC
 		; Put the null terminated message here (after the code)
 
 EMP_IPL		ENDP
+
+_DATA16X	ENDS
 
 END
 

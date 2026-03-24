@@ -2,11 +2,14 @@
 ; boot.asm
 ;
 PAGE 255,132
-.MODEL SMALL
-.DATA
+;.MODEL SMALL
+;.DATA
+_DATA16X	segment public use16 'DATA'
+IFDEF ??version  ; TASM.
 LOCALS
+ENDIF
 PUBLIC	BM_BOOT
-ASSUME	CS:_DATA, DS:_DATA
+ASSUME	CS:_DATA16X, DS:_DATA16X
 .386
 
 BM_BOOT		PROC	NEAR
@@ -231,6 +234,8 @@ test:		mov	ax, cs
 		int	21h
 %
 BM_BOOT		ENDP
+
+_DATA16X	ENDS
 
 		END	;test
 

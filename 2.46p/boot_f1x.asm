@@ -1,13 +1,23 @@
 PAGE 255,132
-.MODEL SMALL
+;.MODEL SMALL
 ;.STACK  400h
 
 public BOOT_FAT_1X
 public BOOT_FAT_1X_NAMES
 
-.DATA
-LOCALS
-ASSUME	CS:_DATA, DS:_DATA
+;.DATA
+_DATA16X	segment public use16 'DATA'
+IFDEF ??version  ; TASM.
+  LOCALS
+  xchgr MACRO ra, rb  ; Register xchg.
+    xchg ra, rb
+  ENDM
+ELSE
+  xchgr MACRO ra, rb  ; Register xchg.
+    xchg rb, ra
+  ENDM
+ENDIF
+ASSUME	CS:_DATA16X, DS:_DATA16X
 .386
 
 ;------------------------------------------------------------------------------
@@ -117,7 +127,7 @@ BOOT_FAT_1X	PROC	NEAR
 		push	ax	; [bp-4] ( dx:ax = [bp-2]:[bp-4] )
 
 		les	bx, [si+0Ah] ; now es - destination segment (cx is 0)
-		xchg	bh, cl	; now cx - number of sectors to read, bh = 0
+		xchgr	bh, cl	; now cx - number of sectors to read, bh = 0
 
 		push	es	; destination segment
 		push	di	; first cluster of boot file
@@ -359,6 +369,8 @@ BOOT_FAT_1X_NAMES:
 BOOT_FAT_1X	ENDP
 
 ;------------------------------------------------------------------------------
+
+_DATA16X	ENDS
 
 		END ;install
 
