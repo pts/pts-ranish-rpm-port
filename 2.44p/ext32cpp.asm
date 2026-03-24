@@ -49,6 +49,10 @@ _pure_error_	endp
 
 ;----------------------------------------------------------------------
 
+public __setargv__
+__setargv__	proc	near  ; Needed by WLINK. Not needed by TLINK.
+__setargv__	endp
+
 _ftol		proc	C	near
 
 		ret

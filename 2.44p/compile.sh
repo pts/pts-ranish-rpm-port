@@ -12,8 +12,6 @@ bcc32=tools/bcc32-5.5.1  # Borland C++ 5.5.1 for Win32 Copyright (c) 1993, 2000 
 wasm=tools/wasm-ow2023-03-04  # Open Watcom Assembler Version 2.0 beta Mar  4 2023 00:50:30 (32-bit)  # !! Use.
 wlink=tools/wlink-ow2023-03-04.upx  # Open Watcom Linker Version 2.0 beta Mar  4 2023 00:51:12 (32-bit)  # !! Use.
 tasm30exe=tools/tasm30.exe  # Turbo Assembler  Version 3.0  Copyright (c) 1988, 1991 Borland International
-#tlink4exe=tools/tlink40.exe  # Turbo Link  Version 4.0 Copyright (c) 1991 Borland International -- still runs on DOS 8086 (kvikdos and emu2, no need for DOSBox), bundled with Borland C++ 2.0
-tlink4exe=tools/tlink401.exe  # Turbo Link  Version 4.01 Copyright (c) 1991 Borland International -- still runs on DOS 8086 (kvikdos and emu2, no need for DOSBox)
 kvikdos=tools/kvikdos-v1
 emu2=tools/emu2-lc-2021.01.upx
 perl=tools/miniperl-5.004.04
@@ -24,13 +22,6 @@ if ! test -f "$tasm30exe"; then  # Turbo Assembler 3.0.
   unzip -o tasm.zip.tmp TASM.EXE
   mv TASM.EXE "$tasm30exe"
   rm -f tasm.zip.tmp
-fi
-if ! test -f "$tlink4exe"; then  # Turbo Link 4.01.
-  rm -f tlink4.zip.tmp TLINK.EXE
-  wget -nv -O tlink4.zip.tmp https://web.archive.org/web/20260323143052id/http://www.synchro.net/files/Simtel.Feb-1995/BORLAND/TLINK4.ZIP
-  unzip -o tlink4.zip.tmp TLINK.EXE  # Busybox unzip can't decompress it (but Info-Zip unzip can), because the method is not Deflate, but Implode.
-  mv TLINK.EXE "$tlink4exe"
-  rm -f tlink4.zip.tmp
 fi
 
 EXT_OBJ='ext32.obj ext32cpp.obj ext32lib.obj ext32mem.obj'
@@ -76,10 +67,31 @@ for f in part_msh.c part.cpp part_aux.cpp part_bmg.cpp part_cmd.cpp part_dsk.cpp
   "$kvikdosemu" "$tasm30exe" /t /q /ml /m3 "${f%.*}.asy"
 done
 
-echo "${EXT_OBJ} ${PART_OBJ}" >part.lnk
+for F in *.obj; do cp -a "$F" "${F%.*}.o"; done  # !!!
 
-"$kvikdosemu" "$tlink4exe" /m /s /C /l /3 /c /n @part.lnk part.exe  # TLINK 4.0. No -M flag. Only /m (not -m etc.) works with emu2. kvikdos supports both / and -.
+# Warning disabled: W1080: file part.obj is a 32-bit object file
+# Warning disabled: W1172: stack size is less than 512 bytes
+# Error disabled: E2064: cannot combine 32-bit segments (_DATA) with 16-bit segments (_DATA16X)
+# It crashes (Segmentation fault) for *.asz; it works for *.asw.
+# It's important to have ext32.obj first, because it defines the segment order.
+# Specifying `wlink option fullheader' changes the .exe header size from 0x20 to 0x40 bytes. It's still too small, we want 0x200 for compatibility with TLINK.
+"$wlink" op q form dos disable 1080 disable 1172 disable 2064 op st=0 \
+    n part.exe f ext32.o f ext32cpp.o f ext32lib.o f ext32mem.o f ipl.o f boot_f1x.o f bmboot.o f part.o f part_aux.o f part_bmg.o f part_cmd.o f part_dsk.o f part_fat.o f part_gui.o f part_msh.o f part_tab.o f part_vtc.o f part_wiz.o
 "$perl" -w -0777 -pi -e 'use integer; use strict;  # Set $hdrsize2 to 0x20, for compatibility with WLINK output.
+    {  # !! Do not do this, keep and check $hdrsize == 2. This changes the output part.exe. Will it still work?
+      my($mz_signature, $lastsize, $nblocks, $nreloc, $hdrsize) = unpack("a2v4", $_);
+      die("fatal: bad DOS .exe MZ signature\n") if $mz_signature ne "MZ";
+      my $hdrsize2 = 0x20;
+      die("fatal: expected DOS .exe without relocations\n") if $nreloc;
+      die("fatal: DOS .exe header too short\n") if $hdrsize < 2;
+      die("fatal: DOS .exe header too long\n") if $hdrsize > $hdrsize2;
+      my $diff = ($hdrsize2 - $hdrsize) << 4;
+      substr($_, $hdrsize << 4, 0) = "\0" x $diff;
+      my $imgsize = (($lastsize & 0x1ff) or 0x200) + (($nblocks - 1) << 9);
+      my $lastsize2 = ($imgsize + $diff) & 0x1ff;
+      my $nblocks2 = ($imgsize + $diff + 0x1ff) >> 9;
+      substr($_, 2, 4 << 1) = pack("v4", $lastsize2, $nblocks2, $nreloc, $hdrsize2);  # -fix_exe will set minalloc and macalloc.
+   }
    {
       my($lastsize, $nblocks, $nreloc, $hdrsize, $ip, $cs) = unpack("x2v4x10v2", $_);
       die("fatal: DOS .exe header too short\n") if $hdrsize < 2;
@@ -97,6 +109,7 @@ echo "${EXT_OBJ} ${PART_OBJ}" >part.lnk
       my $filler32 = 0x726a;  # TLINK 4.0--7.1.30.1 emits the same.
       substr($_, 2, 0x20) = pack("v16", $lastsize, $nblocks, $nreloc, $hdrsize, $minalloc, $maxalloc, $ss, $sp, $checksum, $ip, $cs, $relocpos, $noverlay, $filler28, $filler30, $filler32);
     }' part.exe
+chmod -x part.exe
 cmp part.exe.good part.exe
 
 : "$0" OK.
