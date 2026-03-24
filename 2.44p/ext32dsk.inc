@@ -19,7 +19,7 @@ disk_info		struc
  sect_per_track	dd	?
  sect_per_cyl	dd	?
  total_sects	dd	?
-ends
+disk_info		ends
 
 disk_lba_info	struc
  lba_inf_buf_sz	DW	?
@@ -29,7 +29,7 @@ disk_lba_info	struc
  lba_inf_sects	DD	?
  lba_inf_total	DQ	?
  lba_inf_ssize	DW	?
-ends
+disk_lba_info		ends
 
 disk_lba_addr	struc
  lba_buf_size	DB	?
@@ -37,7 +37,7 @@ disk_lba_addr	struc
  lba_num_sect	DW	?
  lba_buf_addr	DD	?
  lba_rel_sect	DQ	?
-ends
+disk_lba_addr	ends
 
 ;----------------------------------------------------------------------
 _TEXT 		segment			; 32-bit protected mode code
