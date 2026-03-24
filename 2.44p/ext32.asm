@@ -10,8 +10,13 @@ SCR_Y EQU 400
 
 OWN_CODE_SIZE	EQU	127*512
 
+; The order in which groups are specified doesn't matter.
 SGROUP	GROUP _TEXT16, _DATA16, _ENDS16
+CODE	GROUP _TEXT, _TEXTEND
+DGROUP	GROUP _DATA16X, _DATA, _DATAEND, _BSS, _BSSEND, _STACK
 
+; The order in shich segments are specified in this files matters, even after TLINK and WLINK doing .MODEL-specific reordering: the .exe file will have some of them in the same order.
+; The class 'START' matters: TLINK and WLINK put such segments first into the .exe file.
 _TEXT16	segment	para public use16 'START'
 _TEXT16 ends
 _DATA16	segment para public use16 'START'
@@ -19,29 +24,19 @@ _DATA16	ends
 _ENDS16	segment para public use16 'START'
 data16_size label byte
 _ENDS16	ends
-
-MODEL	SMALL	; Need to make offsets relative to the beginning of the groups
-
-CODE	GROUP _TEXT, _TEXTEND
-DGROUP	GROUP _DATA, _DATAEND, _BSS, _BSSEND, GRAFIX_DATA, MARKER_DATA, _INIT_, _EXIT_
-
 _TEXT	 segment public use32 'CODE'
 _TEXT	 ends
 _TEXTEND segment para   use32 'CODE'
 code32_size label byte
 _TEXTEND ends
-_STACK segment stack use16 'STACK'  ; Pacify TLINK 4.0--4.01 warning: Warning: No stack
-_STACK ends
+
+_DATA16X	segment public use16 'DATA'
+_DATA16X	ends
+
 _DATA	 segment public use32 'DATA'
 _DATA	 ends
-GRAFIX_DATA	 segment public use32 'DATA'
-GRAFIX_DATA	 ends
-MARKER_DATA	 segment public use32 'DATA'
-MARKER_DATA	 ends
-_INIT_	 segment public use32 'INITDATA'
-_INIT_	 ends
-_EXIT_	 segment public use32 'EXITDATA'
-_EXIT_	 ends
+_STACK segment stack use16 'STACK'  ; Pacify TLINK 4.0--4.01 warning: Warning: No stack
+_STACK ends
 _DATAEND segment para   use32 'BSS' stack
 data32_size label byte
 	public	cmd_line, own_code
@@ -58,6 +53,8 @@ dgroup_size label byte
 pm_stack_top label byte
 min_mem_size label byte
 _BSSEND  ends
+
+.MODEL	SMALL  ; We put this after segment definitions to make our segment ordering take effect with TASM, and also to avoid TASM error: Segment attributes illegally redefined.
 
 ;----------------------------------------------------------------------
 
