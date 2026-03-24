@@ -115,6 +115,7 @@ _TEXT	segment dword public use32 'CODE'
 @8:
 	ret 
 @mem_left$qv	endp
+	xchg ebx, ebx  ; Force TASM-style alignment. !! Remove this and `align 4' below.
 	align	4
 @mem_largest$qv	proc	near
 ?live1@272:
@@ -172,6 +173,8 @@ _TEXT	segment dword public use32 'CODE'
 @15:
 	ret 
 @mem_largest$qv	endp
+	xchg ebx, ebx  ; Force TASM-style alignment. !! Remove this and `align 4' below.
+	nop  ; Force TASM-style alignment. !! Remove this and `align 4' below.
 	align	4
 @malloc$qi	proc	near
 
@@ -320,6 +323,8 @@ public		@$bnwa$qui
 	pop       ebp
 	ret 
 @malloc$qi	endp
+	xchg ebx, ebx  ; Force TASM-style alignment. !! Remove this and `align 4' below.
+	nop  ; Force TASM-style alignment. !! Remove this and `align 4' below.
 	align	4
 @free$qpv	proc	near
 

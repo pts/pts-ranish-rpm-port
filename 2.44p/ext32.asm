@@ -1,5 +1,41 @@
 PAGE 255,132
-LOCALS
+IFDEF ??version  ; TASM.
+  LOCALS
+  xchgr MACRO ra, rb  ; Register xchg.
+    xchg ra, rb
+  ENDM
+ELSE
+  xchgr MACRO ra, rb  ; Register xchg.
+    xchg rb, ra
+  ENDM
+ENDIF
+cmp_ax_imm16 MACRO i  ; TASM generates `cmp ax, strict word', WASM generates the other one.
+  db 3Dh
+  dw i
+ENDM
+mov_ds_gs_offset16 MACRO o  ; TASM and WASM generate different prefix code, WASM generates an unnecessary 66h (longer).
+  dw 6765h, 1E8Eh, offset o  ; mov ds, gs:o
+ENDM
+mov_es_gs_offset16 MACRO o  ; TASM and WASM generate different prefix code, WASM generates an unnecessary 66h (longer).
+  dw 6765h, 068Eh, offset o  ; mov es, gs:o
+ENDM
+mov_esi_gs_offset16 MACRO o  ; TASM and WASM generate different prefix code.
+  dw 6765h, 368Bh, offset o
+ENDM
+gs_sgroup MACRO inst, dst, src  ; Same as `inst dst, src', but it forces the GS segment override (65h) prefix in front of the address size prefix (67h). TASM emits it by default, but WASM would emit it the opposite way. !! Get rid of it.
+  db 65h  ; GS segment override prefix.
+  ;assume gs:SGROUP  ; This stays in effect.
+  assume ds:SGROUP
+  inst dst, src
+  assume ds:DGROUP
+ENDM
+gs_sgroup1 MACRO inst, dst  ; Same as `inst dst', but it forces the GS segment override (65h) prefix in front of the address size prefix (67h). TASM emits it by default, but WASM would emit it the opposite way. !! Get rid of it.
+  db 65h  ; GS segment override prefix.
+  ;assume gs:SGROUP  ; This stays in effect.
+  assume ds:SGROUP
+  inst dst
+  assume ds:DGROUP
+ENDM
 .386p
 
 PM_STACK_SIZE	EQU	10000h	; 64k protected-mode stack
