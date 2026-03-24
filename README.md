@@ -29,9 +29,30 @@ programs that handle switching to protected mode by themselves.
 
 ## How to build
 
-Run the command `2.46p/compile.sh` on Linux i386 or amd64 (or on Windows
-WSL2 or in a Docker container running any Linux distribution). The output
-file is *2.46p/part.exe* .
+On Linux i386 or Linux amd64 (or on Windows WSL2), run the command
+`2.46p/compile.sh`. The output file is *2.46p/part.exe* . You can also build
+version *2.44p* similarly, by running `2.44p/compile.sh`. The build is
+deterministic and hermetic, all the build tools (C compiler, assembler and
+linker, shell) are included in the repository. There is no need to install
+anything.
+
+Alternatively, if you have a non-x86 Linux system, install QEMU and set up
+binfmt_misc to make it run qemu-i386, and run the command above. (This is
+untested.)
+
+Alternatively, if you have macOS with Docker installed, run this command in
+the pts-ranish-rpm-port repository directory: `docker build -t
+pts-ranish-rpm-port-busybox .` Then run this command to rebuild (as many
+times as needed): `docker run -v //"$PWD":/workdir --rm --net=none
+--pid=host --uts=host -i pts-ranish-rpm-port-busybox 2.46p/compile.sh`. The
+commands above also work on Linux, but on Linux there is a simpler way to
+build pts-ranish-rpm-port, without Docker (see above).
+
+Alternatively, if you have Windows with Docker installed, run this command
+in the pts-ranish-rpm-port repository directory: `docker build -t
+pts-ranish-rpm-port-busybox .` Then run this command to rebuild (as many
+times as needed): `docker run -v "%CD%":/workdir --rm --net=none
+-i pts-ranish-rpm-port-busybox 2.46p/compile.sh`.
 
 ## How to install and use
 
