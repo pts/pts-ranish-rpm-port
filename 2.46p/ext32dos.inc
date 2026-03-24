@@ -26,11 +26,11 @@ open		proc	C	near
 		push	es
 		mov	es, buffer_sel
 		cld
-@@next_char:
+@@next_char4:
 		lodsb
 		stosb
 		or	al, al
-		jnz	@@next_char
+		jnz	@@next_char4
 		pop	es
 
 		test	@@mode, 0200h ; O_TRUNC
@@ -41,25 +41,25 @@ open		proc	C	near
 		xor	edx, edx ; address of the path
 		rm_int	21h
 		movzx	eax, ax
-		jnc	@@end
+		jnc	@@end20
 		
 		; Error
 		
 		cmp	eax, 2   ; File not found
-		jne	@@error
+		jne	@@error20
 		
 		test	@@mode, 0100h ; O_CREAT
-		jz	@@error
+		jz	@@error20
 @@create:
 		mov	ah, 3Ch  ; create a new file / truncate existing file 
 		xor	ecx, ecx ; normal attributes
 		xor	edx, edx ; address of the path
 		rm_int	21h
 		movzx	eax, ax
-		jnc	@@end
-@@error:
+		jnc	@@end20
+@@error20:
 		mov	eax, -1
-@@end:
+@@end20:
 		pop	edi
 		pop	esi
 		pop	ebx
@@ -105,10 +105,10 @@ stclose_reentry:
 		
 		mov	eax, 0
 
-		jnc	@@end
+		jnc	@@end16
 		
 		mov	eax, -1
-@@end:
+@@end16:
 		pop	edi
 		pop	esi
 		pop	ebx
@@ -137,16 +137,16 @@ lseek		proc	C	near
 		
 		rm_int	21h
 		
-		jc	@@error
+		jc	@@error17
 		
 		shl	edx, 16		; returns pos in DX:AX
 		mov	 dx, ax
 		mov	eax, edx
 		
-		jmp	@@end
-@@error:
+		jmp	@@end17
+@@error17:
 		mov	eax, -1
-@@end:
+@@end17:
 		pop	edi
 		pop	esi
 		pop	ebx
@@ -166,7 +166,7 @@ read		proc	C	near
 		push	edi
 		
 		mov	@@read, 0
-@@read_more:
+@@read_more3:
 		mov	ah, 3Fh		; read from a file
 		mov	ebx, @@fd
 		mov	ecx, @@len
@@ -176,7 +176,7 @@ read		proc	C	near
 @@num_bytes_ok:
 		xor	edx, edx	; beginning of the buffer
 		rm_int	21h
-		jc	@@error
+		jc	@@error18
 		
 		movzx	eax, ax
 		mov	ecx, eax	; number of bytes read
@@ -199,14 +199,13 @@ read		proc	C	near
 		cmp	eax, 0
 		je	@@eof
 		cmp	@@len, 0
-		jne	@@read_more
-@@done:
+		jne	@@read_more3
 @@eof:
 		mov	eax, @@read
-		jmp	@@end
-@@error:
+		jmp	@@end18
+@@error18:
 		mov	eax, -1
-@@end:
+@@end18:
 		pop	edi
 		pop	esi
 		pop	ebx
@@ -226,14 +225,14 @@ write		proc	C	near
 		push	edi
 		
 		mov	@@written, 0
-@@write_more:
+@@write_more3:
 		mov	ah, 40h  ; write
 		mov	ebx, @@fd
 		mov	ecx, @@len
 		cmp	ecx, 126*512
-		jbe	@@num_bytes_ok
+		jbe	@@num_bytes_ok3
 		mov	ecx, 126*512
-@@num_bytes_ok:
+@@num_bytes_ok3:
 		push	ecx		; number of bytes to write
 		mov	esi, @@buf
 		xor	edi, edi	; beginning of the buffer
@@ -252,21 +251,21 @@ write		proc	C	near
 		
 		xor	edx, edx ; address of the buffer
 		rm_int	21h
-		jc	@@error
+		jc	@@error19
 		movzx	eax, ax
 
 		add	@@written, eax
 		sub	@@len, eax
 		cmp	eax, ecx
-		jne	@@done   ; not all bytes were written - disk full
+		jne	@@done19   ; not all bytes were written - disk full
 		cmp	@@len, 0
-		jne	@@write_more
-@@done:
+		jne	@@write_more3
+@@done19:
 		mov	eax, @@written
-		jmp	@@end
-@@error:
+		jmp	@@end19
+@@error19:
 		mov	eax, -1
-@@end:
+@@end19:
 		pop	edi
 		pop	esi
 		pop	ebx

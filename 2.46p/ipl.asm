@@ -475,11 +475,11 @@ EMP_IPL		PROC
 		cld
 		mov	ah, 0Eh
 		mov	bh, 00h
-@@next_char:
+@@next_char2:
 		lodsb
 		int	10h
 		cmp	[si], bh
-		jne	@@next_char
+		jne	@@next_char2
 		
 		mov	ah, 0
 		int	16h

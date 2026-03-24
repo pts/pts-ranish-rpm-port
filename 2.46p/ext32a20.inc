@@ -61,7 +61,7 @@ enableA20	proc	near
 		jnz	@@enabled	; line is already enabled
 	
 		call	kbc_wait_write
-		jc	@@error
+		jc	@@error1
 
 		cli			; Only need for reading value from KBC
 		mov	al, 0D0h
@@ -73,18 +73,18 @@ enableA20	proc	near
 		mov	ah, al
 		call	kbc_wait_write
 @@enable_int:	sti
-		jc	@@error
+		jc	@@error1
 
 		mov	al, 0D1h	; Tell the KBC we want to write to the
 		out	64h, al		; Out Put Port next
 		call	kbc_wait_write
-		jc	@@error
+		jc	@@error1
 
 		mov	al, ah
 		or	al, 2			; Enable line A20
 		out	60h, al
 		call	kbc_wait_write
-		jc	@@error
+		jc	@@error1
 
 		mov	al, 0FFh		; NOP
 		out	64h, al
@@ -93,7 +93,7 @@ enableA20	proc	near
 		call	is_a20_on
 		jnz	@@enabled	; line is already enabled
 
-@@error:	stc
+@@error1:	stc
 		ret
 
 
@@ -123,7 +123,7 @@ disableA20	proc	near
 		jz	@@disabled	; line is already disabled
 
 		call	kbc_wait_write
-		jc	@@error
+		jc	@@error2
 
 		cli			; Only need for reading value from KBC
 		mov	al, 0D0h
@@ -135,18 +135,18 @@ disableA20	proc	near
 		mov	ah, al
 		call	kbc_wait_write
 @@disable_int:	sti
-		jc	@@error
+		jc	@@error2
 
 		mov	al, 0D1h
 		out	64h, al
 		call	kbc_wait_write
-		jc	@@error
+		jc	@@error2
 
 		mov	al, ah
 		and	al, 0FDh		; Disable line A20
 		out	60h, al
 		call	kbc_wait_write
-		jc	@@error
+		jc	@@error2
 
 		mov	al, 0FFh
 		out	64h, al
@@ -155,7 +155,7 @@ disableA20	proc	near
 		call	is_a20_on
 		jz	@@disabled	; line is already disabled
 
-@@error:	stc
+@@error2:	stc
 		ret
 
 
@@ -193,14 +193,14 @@ kbc_wait_read	proc	near
 		; register is full or a reasonable amount of time has gone.
 
 		xor	cx, cx		; we will retry up to 64k times
-@@again:	
+@@again2:
 		in	al, 64h		; get KBC read status
 		test	al, 01		; if bit 1 is set the buffer
-		jnz	@@clear		; has some data for us to read
+		jnz	@@clear2	; has some data for us to read
 		inc	cx
-		jnc	@@again
+		jnc	@@again2
 		ret
-@@clear:
+@@clear2:
  		clc	; CF is clear - we may read from KBC output register
  		ret
 
