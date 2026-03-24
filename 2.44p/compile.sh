@@ -11,31 +11,14 @@ test "$0" = "${0%/*}" || cd "${0%/*}"
 bcc32=tools/bcc32-5.5.1  # Borland C++ 5.5.1 for Win32 Copyright (c) 1993, 2000 Borland
 wasm=tools/wasm-ow2023-03-04  # Open Watcom Assembler Version 2.0 beta Mar  4 2023 00:50:30 (32-bit)  # !! Use.
 wlink=tools/wlink-ow2023-03-04.upx  # Open Watcom Linker Version 2.0 beta Mar  4 2023 00:51:12 (32-bit)  # !! Use.
-tasm30exe=tools/tasm30.exe  # Turbo Assembler  Version 3.0  Copyright (c) 1988, 1991 Borland International
-kvikdos=tools/kvikdos-v1
-emu2=tools/emu2-lc-2021.01.upx
 perl=tools/miniperl-5.004.04
-
-if ! test -f "$tasm30exe"; then  # Turbo Assembler 3.0.
-  rm -f tasm.zip.tmp TASM.EXE
-  wget -nv -O tasm.zip.tmp https://web.archive.org/web/20140720075445id/https://vaibhavweb.tripod.com/others/tasm.zip
-  unzip -o tasm.zip.tmp TASM.EXE
-  mv TASM.EXE "$tasm30exe"
-  rm -f tasm.zip.tmp
-fi
 
 EXT_OBJ='ext32.obj ext32cpp.obj ext32lib.obj ext32mem.obj'
 PART_OBJ='ipl.obj boot_f1x.obj bmboot.obj part.obj part_aux.obj part_bmg.obj part_cmd.obj part_dsk.obj part_fat.obj part_gui.obj part_msh.obj part_tab.obj part_vtc.obj part_wiz.obj'  # part_zip.obj
 
 
-# Not reliable, still can't run taasm31.exe on Ubuntu 14.04: if "$kvikdos" --kvm-check >/dev/null 2>&1; then kvikdosemu="$kvikdos"
-if "$kvikdos" "$tasm30exe" >/dev/null 2>&1; then kvikdosemu="$kvikdos"  # kvikdos is faster than emu2, but kvikdos needs a working KVM on Linux i386 or amd64.
-else kvikdosemu="$emu2"
-fi
-
 for f in bmboot.asm boot_f1x.asm ext32.asm ext32cpp.asm ext32lib.asm ext32mem.asm ipl.asm; do
-  "$kvikdosemu" "$tasm30exe" /t /q /ml /m3 "$f"
-  mv "${f%.*}.obj" "${f%.*}.o"
+  "$wasm" -q -c -nm="$f" "$f"  # Creates "${f%.*}.o".
 done
 
 for f in part_msh.c part.cpp part_aux.cpp part_bmg.cpp part_cmd.cpp part_dsk.cpp part_fat.cpp part_gui.cpp part_tab.cpp part_vtc.cpp part_wiz.cpp; do

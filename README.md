@@ -211,7 +211,7 @@ contains a copy of the version 2.44 source in directory
 
 [pts-ranish-rpm-port](https://github.com/pts/pts-ranish-rpm-port)
 contains a copy of the version 2.44 source in directory
-!! [2.44p/]. It is built on Linux i386 or Linux amd64, producing a working
+[2.44p/]. It is built on Linux i386 or Linux amd64, producing a working
 but different part.exe (because the C compiler is different)
 using the following tools:
 
