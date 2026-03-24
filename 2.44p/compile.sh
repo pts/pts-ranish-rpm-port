@@ -1,6 +1,15 @@
 #! /bin/sh --
 # by pts@fazekas.hu at Mon Mar 16 20:51:50 CET 2026
-test "$ZSH_VERSION" && set -y 2>/dev/null  # SH_WORD_SPLIT for zsh(1). It's an invalid option in bash(1), and it's harmful (prevents echo) in ash(1).
+if test x"$1" = x--sh-script; then  # False by default.
+  shift
+  test "$ZSH_VERSION" && set -y 2>/dev/null  # SH_WORD_SPLIT for zsh(1). It's an invalid option in bash(1), and it's harmful (prevents echo) in ash(1).
+else
+  mydir="${0%/*}"; test "$mydir" = "$0" && mydir=.; test "${mydir#-}" = "$mydir" || mydir=./"$mydir"
+  # For deterministic and hermetic operation, start from an empty environment (env -i) with a useless program $PATH.
+  exec "$mydir"/tools/busybox-minicc-1.21.1.upx env -i PATH=/dev/null/missing "$mydir"/tools/busybox-minicc-1.21.1.upx sh -- "$0" --sh-script "$@"
+  exit 1
+fi
+
 set -ex
 test "$0" = "${0%/*}" || cd "${0%/*}"
 
