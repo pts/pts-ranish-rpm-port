@@ -35,6 +35,7 @@ fi
 
 for f in bmboot.asm boot_f1x.asm ext32.asm ext32cpp.asm ext32lib.asm ext32mem.asm ipl.asm; do
   "$kvikdosemu" "$tasm30exe" /t /q /ml /m3 "$f"
+  mv "${f%.*}.obj" "${f%.*}.o"
 done
 
 for f in part_msh.c part.cpp part_aux.cpp part_bmg.cpp part_cmd.cpp part_dsk.cpp part_fat.cpp part_gui.cpp part_tab.cpp part_vtc.cpp part_wiz.cpp; do
@@ -53,21 +54,20 @@ for f in part_msh.c part.cpp part_aux.cpp part_bmg.cpp part_cmd.cpp part_dsk.cpp
   # The original command-line flags for BCC 5.02 (5.2) bcc32.exe were: -O -O2
   "$bcc32" -q -d -O1 -S -u- -x- -RT- -o"${f%.*}.asx" "$f"
   "$perl" -we 'use integer; use strict; my $seg = ""; my $has = 0;
-      # Without `.model small`, references to `extrn` symbols would be based on _DATA instead of DGROUP, which would create incorrect offsets (since DGROUP starts with _DATA16X).
-      # Without the `_DATA segment` around `extrn` declarations (still with `.model small`), TASM 3.0--3.2 generate `[word myvar]` (bad) instead of `[dword myvar]`. WASM generates `[dword myvar]`.
+      # Without `.model small`, WLINK would resolve some object addresses incorrectly. The references to `extrn` symbols in part_aux.o would be OK though. Maybe some extrn references based on _DATA16X (while referring to _DATA) would be incorrect.
+      my %jxxs = (jo=>0x70, jno=>0x71, jb=>0x72, jc=>0x72, jnae=>0x72, jae=>0x73, jnb=>0x73, jnc=>0x73, je=>0x74, jz=>0x74, jne=>0x75, jnz=>0x75, jbe=>0x76, jna=>0x76, ja=>0x77, jnbe=>0x77, js=>0x78, jns=>0x79, jp=>0x7a, jpe=>0x7a, jnp=>0x7b, jpo=>0x7b, jl=>0x7c, jnge=>0x7c, jge=>0x7d, jnl=>0x7d, jle=>0x7e, jng=>0x7e, jg=>0x7f, jnle=>0x7f, jcxz=>0x3e, jmp=>0xeb);
       while (<STDIN>) {
         if (s@^[ \t]*model[ \t]+flat\r?\n@.model small\r\n@) {}
         elsif (m@^(\S+)[ \t]+segment[ \t]+virtual\r?$@) { $seg = $1; $_ = "" }
         elsif (m@^(\S+)[ \t]ends\r?$@ and $1 eq $seg) { $_ = $has ? "\@$seg equ $seg\r\npublic $seg\r\n" : ""; $seg = ""; $has = 0 }
         elsif (m@^\x40(\S+)[ \t]+(proc|endp|label)\b@ and $1 eq $seg) { s@^\x40@@; $has = 1 }
-        elsif (s@^([ \t]*extrn[ \t]+\x40*([^:]+)(:near)?.*\n)@ defined($3) ? "_TEXT segment\n${1}_TEXT ends\n" : "_DATA segment\n${1}_DATA ends\n" @e) {}
+        elsif (s@^\t(j[a-z]+)[ \t]+short[ \t]+(\x40\S+)\r\n@ sprintf("\tdb 0%Xh, %s-(\$+2)  ; %s short %s\r\n", $jxxs{$1}, $2, $1, $2) @e) {}  # To avoid WASM error `E043: Jump out of range`. WASM cannot optimize jumps that smartly, especially in some complicated cases where the delta is 0x7f.
+        elsif (s@^\tsbb[ \t]+ecx,[ \t]*ecx\r\n@\tdw 0C91Bh  ; sbb ecx, ecx\r\n@) {}  # Force TASM instruction encoding.  !! Remove later.
+        elsif (s@^\tcmp[ \t]+ax,[ \t]*(-?\d+)\r\n@dw 3D66h, $1  ; cmp ax, $1\r\n@) {}  # Force TASM instruction encoding.  !! Remove later.
         print
       }' <"${f%.*}.asx" >"${f%.*}.asy"
-  # TASM flag /mv255 can't make public symbols longer than 63 bytes, e.g. it truncates @CMOS@RTCTime@$bctr$q19CMOS@RTCTime@Format22CMOS@RTCTime@HourRangeccccccccc to @CMOS@RTCTime@$bctr$q19CMOS@RTCTime@Format22CMOS@RTCTime@HourRa . WASM doesn't truncate.
-  "$kvikdosemu" "$tasm30exe" /t /q /ml /m3 "${f%.*}.asy"
+  "$wasm" -q -c -nm="$f" "${f%.*}.asy"  # Creates "${f%.*}.o".
 done
-
-for F in *.obj; do cp -a "$F" "${F%.*}.o"; done  # !!!
 
 # Warning disabled: W1080: file part.obj is a 32-bit object file
 # Warning disabled: W1172: stack size is less than 512 bytes
