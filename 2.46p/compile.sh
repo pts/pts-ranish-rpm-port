@@ -26,50 +26,22 @@ EXT_OBJ='ext32.obj ext32cpp.obj ext32lib.obj ext32mem.obj'
 PART_OBJ='ipl.obj boot_f1x.obj bmboot.obj part.obj part_aux.obj part_bmg.obj part_cmd.obj part_dsk.obj part_fat.obj part_gui.obj part_msh.obj part_tab.obj part_vtc.obj part_wiz.obj'  # part_zip.obj
 ADDON_OBJ='gui.obj cmos.obj common.obj'
 
-for f in bmboot.asm boot_f1x.asm ext32.asm ext32cpp.asm ext32lib.asm ext32mem.asm ipl.asm; do
-  "$wasm" -q -c -nm="$f" "$f"  # Creates "${f%.*}.o".
-done
-
-for f in part_msh.c part.cpp part_aux.cpp part_bmg.cpp part_cmd.cpp part_dsk.cpp part_fat.cpp part_gui.cpp part_tab.cpp part_vtc.cpp part_wiz.cpp gui.cpp cmos.cpp common.cpp; do
-  # -q: quiet: display fewer messages on stderr, e.g. omit the logo (but, unfortunately still prints the source filename)
-  # -d: merge duplicate strings (it makes a difference)
-  # -O1: enable optimization for code size (implies: -O, -Ob, -Oe, -Og, -Oi, -Ol, -Om, -Op, -Ot, -Ov, -k-, -Oc, -Z)
-  # -Z: enable register variable optimization (implied by -O1)
-  # -k-: don't add standard stack frame (`mov ebp, esp') if not needed (implied by -O1)
-  # -S: create .asm (rather than .obj) output
-  # -u-: don't prepend underscore to global variable names
-  # -x-: disable C++ exceptions
-  # -RT-: disable C++ run-time type information (RTTI)
-  # -N-: don't check stack overflow (enabled by default)
-  # -v-: disable source-level debugging (enabled by default)
-  # -f-: no floating point (it doesn't make a difference)
-  # The original command-line flags for BCC 5.02 (5.2) bcc32.exe were: -O -O2
-  "$bcc32" -q -d -O1 -S -u- -x- -RT- -o"${f%.*}.asx" "$f"
-  "$perl" -we 'use integer; use strict; my $seg = ""; my $has = 0;
-      # Without `.model small`, WLINK would resolve some object addresses incorrectly. The references to `extrn` symbols in part_aux.o would be OK though. Maybe some extrn references based on _DATA16X (while referring to _DATA) would be incorrect.
-      my %jxxs = (jo=>0x70, jno=>0x71, jb=>0x72, jc=>0x72, jnae=>0x72, jae=>0x73, jnb=>0x73, jnc=>0x73, je=>0x74, jz=>0x74, jne=>0x75, jnz=>0x75, jbe=>0x76, jna=>0x76, ja=>0x77, jnbe=>0x77, js=>0x78, jns=>0x79, jp=>0x7a, jpe=>0x7a, jnp=>0x7b, jpo=>0x7b, jl=>0x7c, jnge=>0x7c, jge=>0x7d, jnl=>0x7d, jle=>0x7e, jng=>0x7e, jg=>0x7f, jnle=>0x7f, jcxz=>0x3e, jmp=>0xeb);
-      while (<STDIN>) {
-        if (s@^[ \t]*model[ \t]+flat\r?\n@.model small\r\n@) {}
-        elsif (m@^(\S+)[ \t]+segment[ \t]+virtual\r?$@) { $seg = $1; $_ = "" }
-        elsif (m@^(\S+)[ \t]ends\r?$@ and $1 eq $seg) { $_ = $has ? "\@$seg equ $seg\r\npublic $seg\r\n" : ""; $seg = ""; $has = 0 }
-        elsif (m@^\x40(\S+)[ \t]+(proc|endp|label)\b@ and $1 eq $seg) { s@^\x40@@; $has = 1 }
-        elsif (s@^\t(j[a-z]+)[ \t]+short[ \t]+(\x40\S+)\r\n@ sprintf("\tdb 0%Xh, %s-(\$+2)  ; %s short %s\r\n", $jxxs{$1}, $2, $1, $2) @e) {}  # To avoid WASM error `E043: Jump out of range`. WASM cannot optimize jumps that smartly, especially in some complicated cases where the delta is 0x7f.
-        elsif (s@^\tsbb[ \t]+ecx,[ \t]*ecx\r\n@\tdw 0C91Bh  ; sbb ecx, ecx\r\n@) {}  # Force TASM instruction encoding.  !! Remove later.
-        elsif (s@^\tcmp[ \t]+ax,[ \t]*(-?\d+)\r\n@dw 3D66h, $1  ; cmp ax, $1\r\n@) {}  # Force TASM instruction encoding.  !! Remove later.
-        print
-      }' <"${f%.*}.asx" >"${f%.*}.asy"
-  "$wasm" -q -c -nm="$f" "${f%.*}.asy"  # Creates "${f%.*}.o".
-done
-
-# Warning disabled: W1080: file part.obj is a 32-bit object file
-# Warning disabled: W1172: stack size is less than 512 bytes
-# Error disabled: E2064: cannot combine 32-bit segments (_DATA) with 16-bit segments (_DATA16X)
-# It crashes (Segmentation fault) for *.asz; it works for *.asw.
-# It's important to have ext32.obj first, because it defines the segment order.
-# Specifying `wlink option fullheader' changes the .exe header size from 0x20 to 0x40 bytes. It's still too small, we want 0x200 for compatibility with TLINK.
-"$wlink" op q form dos disable 1080 disable 1172 disable 2064 op st=0 \
-    n part.exe f ext32.o f ext32cpp.o f ext32lib.o f ext32mem.o f ipl.o f boot_f1x.o f bmboot.o f part.o f part_aux.o f part_bmg.o f part_cmd.o f part_dsk.o f part_fat.o f part_gui.o f part_msh.o f part_tab.o f part_vtc.o f part_wiz.o f gui.o f cmos.o f common.o
-"$perl" -w -0777 -pi -e 'use integer; use strict;  # Set $hdrsize2 to 0x20, for compatibility with WLINK output.
+set +x  # Don't echo the long pieces of Perl code.
+export LC_ALL=C  # Prevent Perl locale errors.
+export PERL_ASXY='use integer; use strict; BEGIN { $^W = 1 } my $seg = ""; my $has = 0;
+    # Without `.model small`, WLINK would resolve some object addresses incorrectly. The references to `extrn` symbols in part_aux.o would be OK though. Maybe some extrn references based on _DATA16X (while referring to _DATA) would be incorrect.
+    my %jxxs = (jo=>0x70, jno=>0x71, jb=>0x72, jc=>0x72, jnae=>0x72, jae=>0x73, jnb=>0x73, jnc=>0x73, je=>0x74, jz=>0x74, jne=>0x75, jnz=>0x75, jbe=>0x76, jna=>0x76, ja=>0x77, jnbe=>0x77, js=>0x78, jns=>0x79, jp=>0x7a, jpe=>0x7a, jnp=>0x7b, jpo=>0x7b, jl=>0x7c, jnge=>0x7c, jge=>0x7d, jnl=>0x7d, jle=>0x7e, jng=>0x7e, jg=>0x7f, jnle=>0x7f, jcxz=>0x3e, jmp=>0xeb);
+    while (<STDIN>) {
+      if (s@^[ \t]*model[ \t]+flat\r?\n@.model small\r\n@) {}
+      elsif (m@^(\S+)[ \t]+segment[ \t]+virtual\r?$@) { $seg = $1; $_ = "" }
+      elsif (m@^(\S+)[ \t]ends\r?$@ and $1 eq $seg) { $_ = $has ? "\@$seg equ $seg\r\npublic $seg\r\n" : ""; $seg = ""; $has = 0 }
+      elsif (m@^\x40(\S+)[ \t]+(proc|endp|label)\b@ and $1 eq $seg) { s@^\x40@@; $has = 1 }
+      elsif (s@^\t(j[a-z]+)[ \t]+short[ \t]+(\x40\S+)\r\n@ sprintf("\tdb 0%Xh, %s-(\$+2)  ; %s short %s\r\n", $jxxs{$1}, $2, $1, $2) @e) {}  # To avoid WASM error `E043: Jump out of range`. WASM cannot optimize jumps that smartly, especially in some complicated cases where the delta is 0x7f.
+      elsif (s@^\tsbb[ \t]+ecx,[ \t]*ecx\r\n@\tdw 0C91Bh  ; sbb ecx, ecx\r\n@) {}  # Force TASM instruction encoding.  !! Remove later.
+      elsif (s@^\tcmp[ \t]+ax,[ \t]*(-?\d+)\r\n@dw 3D66h, $1  ; cmp ax, $1\r\n@) {}  # Force TASM instruction encoding.  !! Remove later.
+      print
+    }'
+export PERL_FIXEXE='use integer; use strict; BEGIN { $^W = 1 }  # Set $hdrsize2 to 0x20, for compatibility with WLINK output.
     {  # !! Do not do this, keep and check $hdrsize == 2. This changes the output part.exe. Will it still work?
       my($mz_signature, $lastsize, $nblocks, $nreloc, $hdrsize) = unpack("a2v4", $_);
       die("fatal: bad DOS .exe MZ signature\n") if $mz_signature ne "MZ";
@@ -100,7 +72,41 @@ done
       my $filler30 = 0x71fb;  # TLINK 4.01 emits 0x30fb. TLINK 7.1.30.1 emits 0x71fb.
       my $filler32 = 0x726a;  # TLINK 4.0--7.1.30.1 emits the same.
       substr($_, 2, 0x20) = pack("v16", $lastsize, $nblocks, $nreloc, $hdrsize, $minalloc, $maxalloc, $ss, $sp, $checksum, $ip, $cs, $relocpos, $noverlay, $filler28, $filler30, $filler32);
-    }' part.exe
+    }'
+set -x
+
+for f in bmboot.asm boot_f1x.asm ext32.asm ext32cpp.asm ext32lib.asm ext32mem.asm ipl.asm; do
+  "$wasm" -q -c -nm="$f" "$f"  # Creates "${f%.*}.o".
+done
+
+for f in part_msh.c part.cpp part_aux.cpp part_bmg.cpp part_cmd.cpp part_dsk.cpp part_fat.cpp part_gui.cpp part_tab.cpp part_vtc.cpp part_wiz.cpp gui.cpp cmos.cpp common.cpp; do
+  # -q: quiet: display fewer messages on stderr, e.g. omit the logo (but, unfortunately still prints the source filename)
+  # -d: merge duplicate strings (it makes a difference)
+  # -O1: enable optimization for code size (implies: -O, -Ob, -Oe, -Og, -Oi, -Ol, -Om, -Op, -Ot, -Ov, -k-, -Oc, -Z)
+  # -Z: enable register variable optimization (implied by -O1)
+  # -k-: don't add standard stack frame (`mov ebp, esp') if not needed (implied by -O1)
+  # -S: create .asm (rather than .obj) output
+  # -u-: don't prepend underscore to global variable names
+  # -x-: disable C++ exceptions
+  # -RT-: disable C++ run-time type information (RTTI)
+  # -N-: don't check stack overflow (enabled by default)
+  # -v-: disable source-level debugging (enabled by default)
+  # -f-: no floating point (it doesn't make a difference)
+  # The original command-line flags for BCC 5.02 (5.2) bcc32.exe were: -O -O2
+  "$bcc32" -q -d -O1 -S -u- -x- -RT- -o"${f%.*}.asx" "$f"
+  "$perl" -we 'eval($ENV{PERL_ASXY});die$@if$@' <"${f%.*}.asx" >"${f%.*}.asy"
+  "$wasm" -q -c -nm="$f" "${f%.*}.asy"  # Creates "${f%.*}.o".
+done
+
+# Warning disabled: W1080: file part.obj is a 32-bit object file
+# Warning disabled: W1172: stack size is less than 512 bytes
+# Error disabled: E2064: cannot combine 32-bit segments (_DATA) with 16-bit segments (_DATA16X)
+# It crashes (Segmentation fault) for *.asz; it works for *.asw.
+# It's important to have ext32.obj first, because it defines the segment order.
+# Specifying `wlink option fullheader' changes the .exe header size from 0x20 to 0x40 bytes. It's still too small, we want 0x200 for compatibility with TLINK.
+"$wlink" op q form dos disable 1080 disable 1172 disable 2064 op st=0 \
+    n part.exe f ext32.o f ext32cpp.o f ext32lib.o f ext32mem.o f ipl.o f boot_f1x.o f bmboot.o f part.o f part_aux.o f part_bmg.o f part_cmd.o f part_dsk.o f part_fat.o f part_gui.o f part_msh.o f part_tab.o f part_vtc.o f part_wiz.o f gui.o f cmos.o f common.o
+"$perl" -w -0777 -pi -e 'eval($ENV{PERL_FIXEXE});die$@if$@' part.exe
 chmod -x part.exe
 cmp part.exe.good part.exe
 
